@@ -1,0 +1,79 @@
+/* Estilo de JOSM: bordillos (kerb) por tipo — AC3, 4-dic-2026
+   Se carga ENCIMA del estilo normal de JOSM (no lo reemplaza).
+
+   Colores:
+     raised  (alto, barrera para silla de ruedas) ... rojo
+     rolled  (redondeado/montable)                ... naranja
+     lowered (rebajado)                           ... amarillo
+     flush   (a ras)                              ... verde
+     no      (no hay bordillo)                    ... azul
+     sin etiqueta kerb                            ... magenta punteado (falta revisar)
+     otro valor                                   ... gris
+   Nodos: círculo del mismo color; borde blanco grueso si tactile_paving=yes.
+   Texto: kerb:height (altura en m) si existe.
+*/
+
+meta {
+    title: "Bordillos AC3 (kerb por tipo)";
+    description: "Colorea barrier=kerb y kerb=* por tipo; marca los que no tienen tipo.";
+    version: "1.0_2026-12-04";
+    author: "AC3 - Asociación de Cartografía Colaborativa de Colombia";
+}
+
+/* ---------- Líneas de bordillo ---------- */
+way[barrier=kerb]::kerb {
+    z-index: 5;
+    width: 5;
+    opacity: 0.9;
+    color: #9e9e9e;
+    linecap: round;
+}
+way[barrier=kerb][!kerb]::kerb      { color: #f012be; dashes: 6,4; }
+way[barrier=kerb][kerb=raised]::kerb  { color: #e8262b; }
+way[barrier=kerb][kerb=rolled]::kerb  { color: #ff851b; }
+way[barrier=kerb][kerb=lowered]::kerb { color: #ffdc00; }
+way[barrier=kerb][kerb=flush]::kerb   { color: #2ecc40; }
+way[barrier=kerb][kerb=no]::kerb      { color: #0074d9; }
+
+way[barrier=kerb]["kerb:height"]::kerb {
+    text: tag("kerb:height");
+    text-position: line;
+    font-size: 11;
+    text-color: #000000;
+    text-halo-color: #ffffff;
+    text-halo-radius: 2;
+}
+
+/* ---------- Nodos de bordillo ---------- */
+node[barrier=kerb]::kerb,
+node[kerb]::kerb {
+    z-index: 6;
+    symbol-shape: circle;
+    symbol-size: 11;
+    symbol-stroke-color: #000000;
+    symbol-stroke-width: 1;
+    symbol-fill-color: #9e9e9e;
+}
+node[barrier=kerb][!kerb]::kerb { symbol-fill-color: #f012be; }
+node[kerb=raised]::kerb  { symbol-fill-color: #e8262b; }
+node[kerb=rolled]::kerb  { symbol-fill-color: #ff851b; }
+node[kerb=lowered]::kerb { symbol-fill-color: #ffdc00; }
+node[kerb=flush]::kerb   { symbol-fill-color: #2ecc40; }
+node[kerb=no]::kerb      { symbol-fill-color: #0074d9; }
+
+node[kerb][tactile_paving=yes]::kerb,
+node[barrier=kerb][tactile_paving=yes]::kerb {
+    symbol-size: 14;
+    symbol-stroke-color: #ffffff;
+    symbol-stroke-width: 3;
+}
+
+node[barrier=kerb]["kerb:height"]::kerb,
+node[kerb]["kerb:height"]::kerb {
+    text: tag("kerb:height");
+    text-offset: 10;
+    font-size: 11;
+    text-color: #000000;
+    text-halo-color: #ffffff;
+    text-halo-radius: 2;
+}

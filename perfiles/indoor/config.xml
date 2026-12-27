@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Perfil «indoor» de AC3: se agrega (append) a las preferencias del perfil la primera vez que se abre. -->
+<config>
+  <preferences operation="append">
+    <list key="plugins">
+      <entry value="PicLayer"/>
+      <entry value="utilsplugin2"/>
+    </list>
+    <list key="imagery.layers.sites">
+      <entry value="https://raw.githubusercontent.com/ac3colombia/capas-josm/main/capas_ac3.xml"/>
+    </list>
+    <maps key="mappaint.style.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · interiores (indoor)"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/estilos/indoor_ac3.mapcss"/>
+      </map>
+    </maps>
+    <maps key="validator.org.openstreetmap.josm.data.validation.tests.MapCSSTagChecker.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · reglas de interiores y ruteo indoor"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/validaciones/indoor_ac3.validator.mapcss"/>
+      </map>
+    </maps>
+  </preferences>
+</config>

@@ -1,0 +1,101 @@
+/* Reglas de validación de JOSM para mapatones de aceras — AC3, 4-dic-2026
+   Se cargan en Preferencias > Validador de datos > Reglas del validador > +.
+   Corren con el validador normal (botón Validar, o al subir).
+   Parte 1: preparación en escritorio. Parte 2: después del trabajo de campo. Parte 3: cruces (v1.1, 12-dic-2026).
+*/
+
+meta {
+    title: "Validaciones aceras AC3";
+    version: "1.1_2026-12-12";
+    description: "Reglas de AC3 para la preparación y la revisión de mapatones de aceras";
+    author: "AC3";
+}
+
+/* ===================== PARTE 1: PREPARACIÓN ===================== */
+
+/* 1. Bordillo en un nodo suelto: en la preparación el bordillo va como línea.
+      Solo se aceptan nodos de bordillo en las puntas de un cruce. */
+node[barrier=kerb][!regexp_test("(.*;)?crossing(;.*)?", join_list(";", parent_tags("footway")))],
+node[kerb][!barrier][!regexp_test("(.*;)?crossing(;.*)?", join_list(";", parent_tags("footway")))] {
+    throwWarning: "AC3: bordillo marcado en un nodo fuera de un cruce. En la preparación el bordillo va como línea barrier=kerb.";
+    group: "AC3 preparación";
+}
+
+/* 2. La acera toca una vía de carros: solo los cruces se conectan a la vía. */
+node[regexp_test("(.*;)?sidewalk(;.*)?", join_list(";", parent_tags("footway")))][regexp_test("(.*;)?(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?(;.*)?", join_list(";", parent_tags("highway")))] {
+    throwError: "AC3: la acera comparte un nodo con una vía de carros. Solo los cruces (footway=crossing) se conectan a la vía.";
+    group: "AC3 preparación";
+}
+
+/* 3. La línea de bordillo toca una vía de carros. */
+node[regexp_test("(.*;)?kerb(;.*)?", join_list(";", parent_tags("barrier")))][regexp_test("(.*;)?(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?(;.*)?", join_list(";", parent_tags("highway")))] {
+    throwError: "AC3: la línea de bordillo comparte un nodo con una vía de carros. El bordillo va aparte, por el borde de la calzada.";
+    group: "AC3 preparación";
+}
+
+/* 4. Vía de carros marcada sidewalk=separate pero sin acera dibujada cerca: no se puede revisar aquí;
+      ver el script revisar_geometria.py. */
+
+/* 5. Acera sin footway=sidewalk (footway suelto paralelo a la vía). */
+way[highway=footway][!footway][!name] {
+    throwOther: "AC3: footway sin tipo. Si es acera, poner footway=sidewalk; si es cruce, footway=crossing.";
+    group: "AC3 preparación";
+}
+
+/* ===================== PARTE 2: DESPUÉS DE CAMPO ===================== */
+
+/* 6. Altura de bordillo en formato raro (debe ser número en metros, con punto). */
+*["kerb:height"]["kerb:height"!~/^[0-9]+(\.[0-9]+)?$/] {
+    throwWarning: "AC3: kerb:height debe ser un número en metros con punto decimal, por ejemplo 0.15.";
+    group: "AC3 después de campo";
+}
+
+/* 7. Altura de bordillo de más de 1 m: casi seguro se escribió en centímetros. */
+*["kerb:height"]["kerb:height"=~/^[0-9]+(\.[0-9]+)?$/]["kerb:height">1] {
+    throwError: "AC3: kerb:height mayor que 1 m. ¿Se escribió en centímetros? Va en metros: 15 cm = 0.15.";
+    group: "AC3 después de campo";
+}
+
+/* 8. Altura de bordillo de más de 30 cm: límite para zonas planas como Paloquemao.
+      En zonas de montaña de Bogotá puede llegar a 1 m; ahí se ignora esta advertencia. */
+*["kerb:height"]["kerb:height"=~/^[0-9]+(\.[0-9]+)?$/]["kerb:height">0.30]["kerb:height"<=1] {
+    throwWarning: "AC3: kerb:height mayor que 0.30 m. En zona plana es raro: revisar la medida (en zona de montaña puede ser normal).";
+    group: "AC3 después de campo";
+}
+
+/* ===================== PARTE 3: CRUCES (forma nueva, dic-2026) ===================== */
+/* Propuesta aprobada «Crossing cleanup and deprecation» (votación cerrada el 3-dic-2026):
+   crossing=* ya no describe el cruce; se usan crossing:signals (semáforo) y crossing:markings (demarcación).
+   Solo siguen vigentes crossing=no y crossing=informal. Sin ediciones masivas: se corrige al editar. */
+
+/* 9. Valor obsoleto de crossing=*. */
+node[highway=crossing][crossing=~/^(traffic_signals|uncontrolled|unmarked|marked|zebra|island|toucan|pelican|puffin|pegasus|tiger)$/],
+way[footway=crossing][crossing=~/^(traffic_signals|uncontrolled|unmarked|marked|zebra|island|toucan|pelican|puffin|pegasus|tiger)$/] {
+    throwWarning: tr("AC3: crossing={0} quedó obsoleto (dic-2026). Usar crossing:signals=yes/no y crossing:markings (zebra, lines, no...).", tag("crossing"));
+    group: "AC3 cruces";
+}
+node[highway=crossing][crossing=traffic_signals][!"crossing:signals"] {
+    throwWarning: "AC3: crossing=traffic_signals quedó obsoleto. Equivale a crossing:signals=yes.";
+    group: "AC3 cruces";
+    fixAdd: "crossing:signals=yes";
+    fixRemove: "crossing";
+}
+node[highway=crossing][crossing=uncontrolled][!"crossing:signals"] {
+    throwWarning: "AC3: crossing=uncontrolled quedó obsoleto. Equivale a crossing:signals=no (agregar crossing:markings si tiene demarcación).";
+    group: "AC3 cruces";
+    fixAdd: "crossing:signals=no";
+    fixRemove: "crossing";
+}
+node[highway=crossing][crossing=unmarked][!"crossing:markings"] {
+    throwWarning: "AC3: crossing=unmarked quedó obsoleto. Equivale a crossing:markings=no (verificar si tiene semáforo: crossing:signals).";
+    group: "AC3 cruces";
+    fixAdd: "crossing:markings=no";
+    fixRemove: "crossing";
+}
+
+/* 10. Cruce sin la forma nueva: falta decir si tiene semáforo y demarcación. */
+node[highway=crossing][!crossing][!"crossing:signals"][!"crossing:markings"],
+way[footway=crossing][!crossing][!"crossing:signals"][!"crossing:markings"] {
+    throwOther: "AC3: cruce sin crossing:signals ni crossing:markings. ¿Tiene semáforo? ¿Tiene cebra o líneas?";
+    group: "AC3 cruces";
+}

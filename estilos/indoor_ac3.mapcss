@@ -1,0 +1,129 @@
+/* Estilo JOSM para revisar mapeo indoor (Simple Indoor Tagging)
+   AC3 - 26-dic-2026. Uso: Preferencias > Estilos de mapa > + > este archivo.
+   Úsalo ENCIMA del estilo por defecto (activa los dos).
+   Rojo grueso / símbolo rojo = objeto indoor SIN level (corregir). */
+
+meta {
+    title: "AC3 - Indoor (revisión)";
+    description: "Colorea cuartos, pasillos, escaleras, ascensores, puertas y muros indoor; muestra level y repeat_on; marca en rojo lo que no tiene level.";
+    author: "AC3";
+    version: "1.0_2026-12-26";
+}
+
+/* ---------- Áreas ---------- */
+area[indoor=room] {
+    z-index: -1;
+    fill-color: #FFD54F; fill-opacity: 0.35;
+    color: #F57F17; width: 2;
+    text: eval(join(" | ", any(tag("ref"), tag("name"), "cuarto"), concat("L", any(tag("level"), "?"))));
+    text-position: center; font-size: 11; text-color: #5D4037; text-halo-color: white; text-halo-radius: 2;
+}
+area[indoor=corridor] {
+    z-index: -1;
+    fill-color: #80DEEA; fill-opacity: 0.35;
+    color: #00838F; width: 2; dashes: 6,3;
+    text: eval(concat("pasillo L", any(tag("level"), "?")));
+    text-position: center; font-size: 10; text-color: #006064; text-halo-color: white; text-halo-radius: 2;
+}
+area[indoor=area] {
+    z-index: -1;
+    fill-color: #C5E1A5; fill-opacity: 0.35;
+    color: #558B2F; width: 2; dashes: 2,3;
+    text: eval(concat("área L", any(tag("level"), "?")));
+    text-position: center; font-size: 10; text-color: #33691E; text-halo-color: white; text-halo-radius: 2;
+}
+area[indoor=level] {
+    z-index: -2;
+    fill-opacity: 0; color: #9E9E9E; width: 1; dashes: 12,6;
+}
+area[stairs=yes] {
+    fill-color: #F48FB1; fill-opacity: 0.45;
+    color: #AD1457; width: 2;
+    text: eval(concat("escalera L", any(tag("level"), "?")));
+}
+area[highway=elevator] {
+    fill-color: #B39DDB; fill-opacity: 0.6;
+    color: #4527A0; width: 3;
+    text: eval(concat("ascensor L", any(tag("level"), "?")));
+    text-position: center; font-weight: bold; text-color: #311B92; text-halo-color: white; text-halo-radius: 2;
+}
+
+/* ---------- Muros ---------- */
+way[indoor=wall], way[barrier=wall][level] {
+    z-index: 1;
+    color: #424242; width: 4; opacity: 0.9;
+}
+
+/* ---------- Líneas de ruteo ---------- */
+way[highway=corridor] {
+    z-index: 3;
+    color: #00B8D4; width: 2; opacity: 0.6; dashes: 4,4;
+}
+way|z21-[highway=corridor] {
+    text: eval(concat("L", any(tag("level"), "?")));
+    font-size: 10; text-color: #004D40; text-halo-color: white; text-halo-radius: 2;
+}
+way[highway=footway][indoor=yes] {
+    z-index: 3;
+    color: #26A69A; width: 4; dashes: 8,4;
+}
+way[highway=steps][level] {
+    z-index: 4;
+    color: #D50000; width: 5; dashes: 3,3;
+    text: eval(concat("L", tag("level")));
+    font-size: 10; text-color: #B71C1C; text-halo-color: white; text-halo-radius: 2;
+}
+way[highway=elevator] {
+    z-index: 4;
+    color: #6200EA; width: 6;
+}
+
+/* ---------- Nodos ---------- */
+node[door], node[indoor=door] {
+    z-index: 5;
+    symbol-shape: square; symbol-size: 10;
+    symbol-fill-color: #8D6E63; symbol-stroke-color: white; symbol-stroke-width: 1;
+    text: eval(concat("L", any(tag("level"), "?")));
+    font-size: 9; text-offset-y: 8; text-color: #3E2723; text-halo-color: white; text-halo-radius: 2;
+}
+node[entrance] {
+    z-index: 6;
+    symbol-shape: triangle; symbol-size: 16;
+    symbol-fill-color: #00C853; symbol-stroke-color: #1B5E20; symbol-stroke-width: 2;
+}
+node[highway=elevator] {
+    z-index: 6;
+    symbol-shape: circle; symbol-size: 16;
+    symbol-fill-color: #6200EA; symbol-stroke-color: white; symbol-stroke-width: 2;
+    text: eval(concat("ascensor L", any(tag("level"), "?")));
+    font-size: 10; text-offset-y: 10;
+}
+node[window] {
+    symbol-shape: circle; symbol-size: 6;
+    symbol-fill-color: #29B6F6; symbol-stroke-color: white;
+}
+
+/* ---------- repeat_on (segunda etiqueta) ---------- */
+area[indoor][repeat_on]::repetido,
+way[repeat_on]::repetido {
+    text: eval(concat("se repite en ", tag("repeat_on")));
+    text-position: center; text-offset-y: -14;
+    font-size: 9; font-style: italic; text-color: #6A1B9A; text-halo-color: white; text-halo-radius: 2;
+}
+node[repeat_on]::repetido {
+    text: eval(concat("+", tag("repeat_on")));
+    text-offset-y: -10; font-size: 9; text-color: #6A1B9A; text-halo-color: white; text-halo-radius: 2;
+}
+
+/* ---------- Errores: indoor sin level ---------- */
+area[indoor][!level], way[indoor][!level], way[highway=corridor][!level], way[highway=steps][indoor][!level] {
+    z-index: 10;
+    color: #FF0000; width: 6; opacity: 1;
+    text: "SIN level"; text-color: #FF0000; font-weight: bold; text-halo-color: white; text-halo-radius: 2;
+}
+node[indoor][!level], node[door][!level] {
+    z-index: 10;
+    symbol-shape: circle; symbol-size: 14;
+    symbol-fill-color: #FF0000; symbol-stroke-color: white; symbol-stroke-width: 2;
+    text: "SIN level"; text-color: #FF0000; font-weight: bold; text-offset-y: 10;
+}
