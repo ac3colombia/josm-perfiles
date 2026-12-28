@@ -36,11 +36,9 @@ node[regexp_test("(.*;)?kerb(;.*)?", join_list(";", parent_tags("barrier")))][re
 /* 4. Vía de carros marcada sidewalk=separate pero sin acera dibujada cerca: no se puede revisar aquí;
       ver el script revisar_geometria.py. */
 
-/* 5. Acera sin footway=sidewalk (footway suelto paralelo a la vía). */
-way[highway=footway][!footway][!name] {
-    throwOther: "AC3: footway sin tipo. Si es acera, poner footway=sidewalk; si es cruce, footway=crossing.";
-    group: "AC3 preparación";
-}
+/* 5. (Quitada el 28-dic-2026, pedido de Andrés.) Marcaba todo footway sin footway=*, también los senderos
+      de parques y campus que no son aceras. JOSM no puede medir la distancia a la calle, así que esta revisión
+      pasó a revisar_geometria.py (P7: footway sin tipo a menos de 15 m de una calle en >= 50 % de su recorrido). */
 
 /* ===================== PARTE 2: DESPUÉS DE CAMPO ===================== */
 
