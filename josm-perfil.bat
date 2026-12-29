@@ -1,5 +1,5 @@
 @echo off
-rem Abre JOSM con un perfil propio de AC3. Uso: josm-perfil.bat indoor   (o aceras)
+rem Abre JOSM con un perfil propio de AC3. Uso: josm-perfil.bat indoor   (o aceras, o rios)
 rem Ajusta JAR a la ruta de tu josm-tested.jar.
 set P=%1
 if "%P%"=="" ( echo Uso: josm-perfil.bat indoor^|aceras & exit /b 1 )

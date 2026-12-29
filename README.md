@@ -6,12 +6,13 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
 |---|---|---|
 | `indoor` | Mapeo de interiores (por ejemplo los edificios de la UNAL para el SotM 2027) | Estilo de interiores por piso, reglas de interiores y ruteo indoor, PicLayer (planos), utilsplugin2, capas de AC3 |
 | `aceras` | Mapatones de aceras/andenes, bordillos y cruces | Estilo de bordillos por tipo, reglas de aceras, bordillos y cruces, utilsplugin2, capas de AC3 |
+| `rios` | Mapeo de ríos y quebradas | FastDraw (dibujo a mano alzada), continuosDownload (descarga automática de datos al moverse), utilsplugin2, y en el menú Imágenes las capas del IGAC: Ríos y quebradas, Drenaje sencillo 2016 y 2022, Drenaje doble 2022 |
 
 ## Cómo se usa
 
 1. Descarga `josm-tested.jar` desde josm.openstreetmap.de y déjalo en tu carpeta personal (o define la variable `JOSM_JAR`).
 2. Descarga este repositorio (botón **Code > Download ZIP**).
-3. Abre el perfil:
+3. Abre el perfil (`indoor`, `aceras` o `rios`):
    - Linux o Mac: `./josm-perfil.sh indoor`
    - Windows: `josm-perfil.bat indoor`
 4. La primera vez, JOSM carga la configuración del perfil desde este repositorio. Si los plugins no quedan activos, actívalos en Preferencias > Plugins y reinicia JOSM.
@@ -30,3 +31,10 @@ JOSM guarda sus preferencias en una carpeta. Con `-Djosm.home=<carpeta>` se le d
 - Las capas vienen de [ac3colombia/capas-josm](https://github.com/ac3colombia/capas-josm).
 
 Preguntas: contacto@ac3.org.co
+
+## Consejos del perfil `rios`
+
+- Activa las capas del IGAC en el menú **Imágenes** (salen arriba con el prefijo «AC3 ·»). Son superposiciones: ponlas sobre una ortofoto o imagen satelital.
+- **FastDraw**: escoge su herramienta en la barra de la izquierda (o su atajo de teclado) y arrastra siguiendo el río; `Enter` termina. La simplificación de la línea se ajusta en sus preferencias.
+- **continuosDownload**: baja los datos de OSM solo al moverte; se enciende y apaga con su opción «Descarga continua / Download continuously» [!] (verificar dónde la pone tu versión de JOSM). No lo uses a zoom muy alejado.
+- Las capas del IGAC sirven de guía: verifica con la imagen antes de trazar, y la licencia de algunas capas está por verificar [!].
