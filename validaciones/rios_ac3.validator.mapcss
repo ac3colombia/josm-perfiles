@@ -1,0 +1,69 @@
+/* Reglas de validación de JOSM para mapeo de ríos y quebradas — AC3, 29-dic-2026
+   Se cargan en Preferencias > Validador de datos > Reglas del validador > +.
+   Corren con el validador normal (botón Validar, o al subir).
+   Complementan las reglas propias de JOSM (ciclos en la red de agua, cruces con vías, etc.).
+   Las de nivel «información» se ven si activas Preferencias > Validador > «Mostrar información».
+*/
+
+meta {
+    title: "Validaciones ríos AC3";
+    version: "1.0_2026-12-29";
+    description: "Reglas de AC3 para ríos, quebradas, canales y zanjas en Colombia";
+    author: "AC3";
+}
+
+/* 1. Un cauce como línea cerrada: va como línea abierta, en el sentido en que corre el agua. */
+way:closed[waterway=~/^(river|stream|canal|ditch|drain)$/][!area][!natural] {
+    throwWarning: concat("AC3: waterway=", tag("waterway"), " es una línea cerrada. El cauce va como línea abierta, dibujada en el sentido en que corre el agua; el área del agua va aparte con natural=water.");
+    group: "AC3 ríos";
+}
+
+/* 2. waterway=river/stream puesto en el área del agua. */
+area[natural=water][waterway=~/^(river|stream)$/] {
+    throwWarning: concat("AC3: área de agua con waterway=", tag("waterway"), ". El área va con natural=water + water=river y la línea del cauce va aparte con waterway=river.");
+    group: "AC3 ríos";
+}
+
+/* 3. Valores de intermittent que no son yes/no. */
+way[waterway][intermittent][intermittent!~/^(yes|no)$/] {
+    throwWarning: concat("AC3: intermittent=", tag("intermittent"), ". Debe ser yes (solo corre en temporada de lluvias) o no.");
+    group: "AC3 ríos";
+}
+
+/* 4. Nombre y tipo que no cuadran (en Colombia: «Quebrada», «Caño» = stream; «Río» = river). */
+way[waterway=river][name=~/^(Quebrada|Caño|Cañada|Zanjón) /] {
+    throwWarning: concat("AC3: se llama «", tag("name"), "» pero está como waterway=river. ¿Es una quebrada (waterway=stream)? river si no se cruza de un salto.");
+    group: "AC3 ríos";
+}
+way[waterway=stream][name=~/^(Río|Rio) /] {
+    throwWarning: concat("AC3: se llama «", tag("name"), "» pero está como waterway=stream. ¿Es un río (waterway=river)?");
+    group: "AC3 ríos";
+}
+
+/* 5. Nombres abreviados. */
+way[waterway][name=~/^(Qda|Q|R)\.? /] {
+    throwWarning: concat("AC3: nombre abreviado «", tag("name"), "». En OSM el nombre va completo (Quebrada …, Río …).");
+    group: "AC3 ríos";
+}
+
+/* 6. Nombre en mayúsculas sostenidas (típico al copiar de las capas del IGAC). */
+way[waterway][name=~/^[A-ZÁÉÍÓÚÑÜ0-9 .-]{4,}$/] {
+    throwWarning: concat("AC3: nombre en mayúsculas «", tag("name"), "». Escríbelo con mayúscula inicial (Río Bogotá, Quebrada La Vieja).");
+    group: "AC3 ríos";
+}
+
+/* 7. Cauce con tunnel de valor raro, o alcantarilla sin layer. */
+way[waterway][tunnel][tunnel!~/^(culvert|yes|no|flooded)$/] {
+    throwWarning: concat("AC3: tunnel=", tag("tunnel"), " en un cauce. Para un paso bajo una vía usa tunnel=culvert con layer=-1.");
+    group: "AC3 ríos";
+}
+way[waterway][tunnel=culvert][!layer] {
+    throwOther: "AC3: alcantarilla (tunnel=culvert) sin layer. Normalmente va layer=-1.";
+    group: "AC3 ríos";
+}
+
+/* 8. La fuente va en el changeset, no en cada línea. */
+way[waterway][source=~/(?i)igac/] {
+    throwOther: "AC3: source=IGAC en la línea. Pon la fuente en el changeset (source=IGAC …) y no en cada objeto, salvo que sea una importación aprobada.";
+    group: "AC3 ríos";
+}

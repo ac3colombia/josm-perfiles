@@ -1,0 +1,61 @@
+/* Estilo de JOSM: ríos y quebradas por tipo — AC3, 29-dic-2026
+   Se carga ENCIMA del estilo normal de JOSM (no lo reemplaza).
+
+   Colores (línea ancha debajo del dibujo normal de JOSM):
+     river  (río)                    ... azul oscuro, gruesa
+     stream (quebrada, caño)         ... azul claro
+     canal  (canal)                  ... morado
+     ditch / drain (zanja, desagüe)  ... café
+     otro waterway                   ... gris
+   intermittent=yes (corre solo en invierno) ... punteada
+   tunnel=culvert (alcantarilla, box) ........ blanca punteada encima
+   Sin name ........................ texto «sin nombre» en gris (para revisar, no es error)
+   Sentido del agua: activa Preferencias > Vista > «Dibujar la dirección de las vías» (el agua corre en el sentido en que se dibujó).
+*/
+
+meta {
+    title: "Ríos AC3 (waterway por tipo)";
+    description: "Colorea waterway=* por tipo, marca intermitentes, alcantarillas, sentido y nombres.";
+    version: "1.0_2026-12-29";
+    author: "AC3 - Asociación de Cartografía Colaborativa de Colombia";
+}
+
+way[waterway]::rio {
+    z-index: -5;
+    color: #9e9e9e;
+    width: 4;
+    opacity: 0.85;
+    linecap: round;
+    linejoin: round;
+}
+way[waterway=river]::rio  { color: #0d47a1; width: 9; }
+way[waterway=stream]::rio { color: #42a5f5; width: 6; }
+way[waterway=canal]::rio  { color: #7b1fa2; width: 7; }
+way[waterway=ditch]::rio,
+way[waterway=drain]::rio  { color: #8d6e63; width: 4; }
+
+way[waterway][intermittent=yes]::rio { dashes: 10,6; }
+
+way[waterway][tunnel=culvert]::alc {
+    z-index: -4;
+    color: #ffffff;
+    width: 2;
+    dashes: 3,4;
+}
+
+/* Nombres */
+way[waterway][name]::texto {
+    text: name;
+    text-position: line;
+    text-color: #0d47a1;
+    text-halo-color: white;
+    text-halo-radius: 2;
+    font-size: 12;
+}
+way[waterway=river][!name]::texto,
+way[waterway=stream][!name]::texto {
+    text: "sin nombre";
+    text-position: line;
+    text-color: #9e9e9e;
+    font-size: 10;
+}

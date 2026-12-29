@@ -64,5 +64,19 @@
         <tag key="attribution_url" value="https://www.igac.gov.co/"/>
       </map>
     </maps>
+    <maps key="mappaint.style.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · ríos por tipo"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/estilos/rios_ac3.mapcss"/>
+      </map>
+    </maps>
+    <maps key="validator.org.openstreetmap.josm.data.validation.tests.MapCSSTagChecker.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · reglas de ríos y quebradas"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/validaciones/rios_ac3.validator.mapcss"/>
+      </map>
+    </maps>
   </preferences>
 </config>
