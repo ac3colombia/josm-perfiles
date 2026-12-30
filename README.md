@@ -10,7 +10,7 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
 
 ## Cómo se usa
 
-1. Descarga `josm-tested.jar` desde josm.openstreetmap.de y déjalo en tu carpeta personal (o define la variable `JOSM_JAR`).
+1. Necesitas Java 17 o más nuevo. No hace falta el `josm.jnlp` ni bajar JOSM a mano: si no hay `josm-tested.jar` en tu carpeta personal (o en la ruta de la variable `JOSM_JAR`), el script lo baja de josm.openstreetmap.de, y si esa página falla, de la copia en [Releases](https://github.com/ac3colombia/josm-perfiles/releases) de este repositorio. El script también pone las opciones de Java que JOSM necesita (van antes de `-jar`).
 2. Descarga este repositorio (botón **Code > Download ZIP**).
 3. Abre el perfil (`indoor`, `aceras` o `rios`):
    - Linux o Mac: `./josm-perfil.sh indoor`
@@ -40,3 +40,7 @@ Preguntas: contacto@ac3.org.co
 - **Sentido del agua:** la línea se dibuja de arriba (nacimiento) hacia abajo (desembocadura). Para ver las flechas: Preferencias > Vista > dibujar la dirección de las vías.
 - **Si ya abriste el perfil antes:** borra la carpeta `~/.josm-perfiles/rios` para que cargue el estilo y las reglas nuevas.
 - Las capas del IGAC sirven de guía: verifica con la imagen antes de trazar, y la licencia de algunas capas está por verificar [!].
+
+## Copia de JOSM en Releases
+
+En [Releases](https://github.com/ac3colombia/josm-perfiles/releases) hay una copia del `josm-tested.jar` probado, con su número de versión, por si la página de JOSM no responde. JOSM es software libre (GPL v2 o posterior); la copia es idéntica a la oficial de https://josm.openstreetmap.de, de donde sale su código fuente.
