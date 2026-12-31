@@ -83,6 +83,9 @@ echo El perfil %P% cambio en GitHub: lo actualizo.
 set CARGAR=2
 :abrir
 if exist "%AYUDA%" powershell -NoProfile -ExecutionPolicy Bypass -File "%AYUDA%" -Jar "%JAR%" -Java "%JAVA%" -Config "%LOCAL%" -Plugins "%DIR%\plugins"
+rem JOSM guarda hasta una semana su copia de los estilos de AC3: se borra para traer siempre la de GitHub.
+del /q "%DIR%\cache\mirror_*ac3colombia*" 2>nul
+del /q "%DIR%\cache\images\mirror_*ac3colombia*" 2>nul
 rem Al actualizar el perfil se conserva la ultima zona descargada: la de Colombia solo va la primera vez.
 if "%CARGAR%"=="2" ( findstr /v /c:"osm-download.bounds" "%LOCAL%" > "%DIR%\ac3-perfil-actualizacion.xml" & set "LOCAL=%DIR%\ac3-perfil-actualizacion.xml" & set CARGAR=1 )
 set "LOCALURL=file:///%LOCAL:\=/%"

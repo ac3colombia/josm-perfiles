@@ -202,6 +202,9 @@ if [ -n "$PLUG" ]; then
     rm -f "$DIR/plugins/.lista.txt"
   fi
 fi
+# JOSM guarda hasta una semana su copia de los estilos, reglas y preajustes que baja de internet.
+# Se borra la copia de los de AC3 para que cada vez que abres el perfil traiga la versión de GitHub.
+rm -f "$DIR"/cache/mirror_*ac3colombia* "$DIR"/cache/images/mirror_*ac3colombia* 2>/dev/null
 if [ "$CARGAR" = 2 ]; then
   # Al actualizar el perfil no se toca la zona de descarga: se conserva la última que bajaste.
   # La zona de Colombia (osm-download.bounds) solo se pone la primera vez.
