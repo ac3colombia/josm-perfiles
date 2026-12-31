@@ -7,6 +7,8 @@
 #   cada vez que abres, el script mira si el perfil cambió en GitHub y, si cambió, lo vuelve a cargar.
 #   También actualiza JOSM si hay una versión probada más nueva (josm.openstreetmap.de/tested).
 #   Para no actualizar nada: AC3_NO_ACTUALIZAR=1 ./josm-perfil.sh indoor
+#   Si no hay Java 17 o más nuevo, ofrece bajar uno portátil a ~/.josm-perfiles/java.
+#   Para usar un java concreto: AC3_JAVA=/ruta/a/bin/java ./josm-perfil.sh indoor
 set -e
 PERFILES="indoor aceras rios desastres"
 P="$1"
@@ -23,12 +25,88 @@ if [ -z "$P" ]; then
 fi
 case " $PERFILES normal " in *" $P "*) ;; *) echo "Perfil desconocido: $P (usa: $PERFILES normal)"; exit 1;; esac
 
-JAR="${JOSM_JAR:-$HOME/josm-tested.jar}"
-OFICIAL="https://josm.openstreetmap.de/josm-tested.jar"
-COPIA="https://github.com/ac3colombia/josm-perfiles/releases/latest/download/josm-tested.jar"
 traer() { # $1 = URL, $2 = destino; silencioso
   if command -v curl >/dev/null 2>&1; then curl -fsSL --retry 2 -o "$2" "$1"; else wget -qO "$2" "$1"; fi
 }
+
+# --- Java ---------------------------------------------------------------------------------
+# JOSM necesita Java 17 o más nuevo. Si no hay (o es viejo), ofrece bajar un Java portátil
+# (Temurin 21 de Adoptium) a ~/.josm-perfiles/java: sin sudo y sin instalar nada en el sistema.
+JDIR="$HOME/.josm-perfiles/java"
+version_java() { # $1 = ejecutable de java; imprime la versión mayor (8, 17, 21...) o nada
+  "$1" -version 2>&1 | sed -n 's/.*version "\([0-9][0-9.]*\).*/\1/p' | head -1 |
+    awk -F. '{ if ($1 == 1) print $2; else print $1 }'
+}
+java_portatil() { # imprime la ruta del java portátil si ya está
+  for j in "$JDIR/jre/bin/java" "$JDIR/jre/Contents/Home/bin/java"; do
+    [ -x "$j" ] && { echo "$j"; return 0; }
+  done
+  return 1
+}
+como_instalar_java() {
+  echo "Para instalar Java 21 a mano:"
+  echo "  Ubuntu/Debian: sudo apt install openjdk-21-jre"
+  echo "  Fedora:        sudo dnf install java-21-openjdk"
+  echo "  Mac:           brew install --cask temurin@21"
+  echo "  Windows:       winget install EclipseAdoptium.Temurin.21.JRE"
+  echo "  O descárgalo de https://adoptium.net"
+  echo "Luego vuelve a correr este script."
+}
+bajar_java() {
+  case "$(uname -s)" in Linux) SO=linux;; Darwin) SO=mac;; *) echo "Sistema no reconocido: $(uname -s)"; return 1;; esac
+  case "$(uname -m)" in x86_64|amd64) AR=x64;; aarch64|arm64) AR=aarch64;; *) echo "Procesador no reconocido: $(uname -m)"; return 1;; esac
+  API="https://api.adoptium.net/v3"
+  # La API de Adoptium dice cuál es el último Java 21 y dónde está su suma de verificación (sha256).
+  SUMA_URL=$(traer "$API/assets/latest/21/hotspot?os=$SO&architecture=$AR&image_type=jre&vendor=eclipse" /dev/stdout 2>/dev/null |
+    sed -n 's/.*"checksum_link": *"\([^"]*\.tar\.gz\.sha256\.txt\)".*/\1/p' | head -1)
+  if [ -n "$SUMA_URL" ]; then URL="${SUMA_URL%.sha256.txt}"
+  else URL="$API/binary/latest/21/ga/$SO/$AR/jre/hotspot/normal/eclipse"; fi
+  rm -rf "$JDIR/.tmp"; mkdir -p "$JDIR/.tmp"
+  echo "Bajando Java 21 portátil (unos 50 MB) de Adoptium..."
+  if command -v curl >/dev/null 2>&1; then curl -fL --retry 2 -o "$JDIR/.tmp/jre.tar.gz" "$URL"
+  else wget -O "$JDIR/.tmp/jre.tar.gz" "$URL"; fi || { echo "No se pudo bajar Java."; rm -rf "$JDIR/.tmp"; return 1; }
+  if [ -n "$SUMA_URL" ]; then
+    ESPERADA=$(traer "$SUMA_URL" /dev/stdout 2>/dev/null | awk '{print $1}')
+    if command -v sha256sum >/dev/null 2>&1; then REAL=$(sha256sum "$JDIR/.tmp/jre.tar.gz" | awk '{print $1}')
+    else REAL=$(shasum -a 256 "$JDIR/.tmp/jre.tar.gz" | awk '{print $1}'); fi
+    if [ -z "$ESPERADA" ] || [ "$ESPERADA" != "$REAL" ]; then
+      echo "La descarga de Java no coincide con su suma de verificación (sha256): la borro."
+      rm -rf "$JDIR/.tmp"; return 1
+    fi
+    echo "Suma de verificación (sha256) correcta."
+  fi
+  tar -xzf "$JDIR/.tmp/jre.tar.gz" -C "$JDIR/.tmp" || { echo "El archivo de Java está dañado."; rm -rf "$JDIR/.tmp"; return 1; }
+  rm -f "$JDIR/.tmp/jre.tar.gz"
+  rm -rf "$JDIR/jre"; mv "$JDIR/.tmp/"*/ "$JDIR/jre" && rm -rf "$JDIR/.tmp"
+  J=$(java_portatil) || { echo "No encontré java dentro de lo que bajé."; rm -rf "$JDIR/jre"; return 1; }
+  V=$(version_java "$J"); [ -n "$V" ] && [ "$V" -ge 17 ] || { echo "El Java que bajé no arranca."; rm -rf "$JDIR/jre"; return 1; }
+}
+if [ -n "$AC3_JAVA" ]; then JAVA="$AC3_JAVA"            # para forzar un java concreto
+elif JAVA=$(java_portatil); then :                         # ya bajado antes: se usa sin preguntar
+else
+  JAVA=java; V=""
+  [ -z "$AC3_SIN_JAVA" ] && command -v java >/dev/null 2>&1 && V=$(version_java java)   # AC3_SIN_JAVA=1 simula «sin java» (pruebas)
+  if [ -z "$V" ] || [ "$V" -lt 17 ]; then
+    if [ -z "$V" ]; then echo "No encontré Java en este equipo. JOSM necesita Java 17 o más nuevo."
+    else echo "Tu Java es la versión $V y JOSM necesita la 17 o más nueva."; fi
+    if [ ! -t 0 ]; then
+      echo "Puedo bajar un Java portátil (Temurin 21) a $JDIR, sin instalar nada,"
+      echo "pero tengo que preguntarte primero: corre el script en una terminal."
+      como_instalar_java; exit 1
+    fi
+    printf "¿Bajo un Java 21 portátil a %s? No necesita sudo ni instala nada (s/n): " "$JDIR"
+    read -r R
+    case "$R" in
+      s|S|si|sí|Si|Sí|SI|y|Y) bajar_java || { como_instalar_java; exit 1; }; JAVA=$(java_portatil)
+         echo "Listo: uso $JAVA";;
+      *) como_instalar_java; exit 1;;
+    esac
+  fi
+fi
+
+JAR="${JOSM_JAR:-$HOME/josm-tested.jar}"
+OFICIAL="https://josm.openstreetmap.de/josm-tested.jar"
+COPIA="https://github.com/ac3colombia/josm-perfiles/releases/latest/download/josm-tested.jar"
 bajar() { # $1 = URL; descarga a un temporal y solo reemplaza si salió bien
   if command -v curl >/dev/null 2>&1; then curl -fL --retry 2 -o "$JAR.tmp" "$1"
   else wget -O "$JAR.tmp" "$1"; fi && mv "$JAR.tmp" "$JAR"
@@ -39,7 +117,7 @@ if [ ! -s "$JAR" ]; then
 elif [ -z "$AC3_NO_ACTUALIZAR" ]; then
   # ¿Hay una versión probada más nueva? josm.openstreetmap.de/tested publica su número (p. ej. 19700).
   NUEVA=$(traer "https://josm.openstreetmap.de/tested" /dev/stdout 2>/dev/null | tr -dc '0-9')
-  ACTUAL=$(java -jar "$JAR" --version 2>/dev/null | sed -n 's/^JOSM[^(]*(\([0-9]*\).*/\1/p' | head -1)
+  ACTUAL=$("$JAVA" -jar "$JAR" --version 2>/dev/null | sed -n 's/^JOSM[^(]*(\([0-9]*\).*/\1/p' | head -1)
   if [ -n "$NUEVA" ] && [ -n "$ACTUAL" ] && [ "$NUEVA" -gt "$ACTUAL" ]; then
     echo "Hay una versión probada más nueva de JOSM ($ACTUAL -> $NUEVA). Bajándola..."
     bajar "$OFICIAL" || echo "No se pudo bajar; sigo con la $ACTUAL."
@@ -62,7 +140,7 @@ OPC="--add-modules=java.scripting,java.sql \
 [ "$(uname)" = "Darwin" ] && OPC="$OPC --add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED"
 
 if [ "$P" = normal ]; then
-  exec java $OPC -jar "$JAR"
+  exec "$JAVA" $OPC -jar "$JAR"
 fi
 
 DIR="$HOME/.josm-perfiles/$P"
@@ -109,6 +187,6 @@ if [ -n "$PLUG" ]; then
   fi
 fi
 if [ -n "$CARGAR" ]; then
-  exec java $OPC -Djosm.home="$DIR" -jar "$JAR" --load-preferences="file://$LOCAL"
+  exec "$JAVA" $OPC -Djosm.home="$DIR" -jar "$JAR" --load-preferences="file://$LOCAL"
 fi
-exec java $OPC -Djosm.home="$DIR" -jar "$JAR"
+exec "$JAVA" $OPC -Djosm.home="$DIR" -jar "$JAR"

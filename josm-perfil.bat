@@ -4,6 +4,7 @@ rem Uso: josm-perfil.bat [indoor^|aceras^|rios^|desastres^|normal]   (sin nada, 
 rem «normal» abre tu JOSM de siempre. Los perfiles de AC3 se actualizan solos al abrir,
 rem bajan los plugins que falten y JOSM se actualiza si hay version probada nueva.
 rem Para no actualizar: set AC3_NO_ACTUALIZAR=1 antes de correrlo.
+rem Si no hay Java 17 o mas nuevo, ofrece bajar uno portatil (no instala nada).
 rem Si tu josm-tested.jar esta en otro lado: set JOSM_JAR=C:\ruta\josm-tested.jar
 setlocal
 set "P=%~1"
@@ -22,6 +23,26 @@ if "%R%"=="4" set P=desastres
 if "%R%"=="5" set P=normal
 :validar
 for %%x in (indoor aceras rios desastres normal) do if /i "%P%"=="%%x" goto :ok
+rem Ayudante en PowerShell: busca Java (o baja uno portatil), actualiza JOSM si hay version
+rem probada nueva y baja los plugins que falten.
+if not exist "%USERPROFILE%\.josm-perfiles" mkdir "%USERPROFILE%\.josm-perfiles"
+set "AYUDA=%USERPROFILE%\.josm-perfiles\josm-perfil-ayuda.ps1"
+curl -fsSL -o "%AYUDA%.nuevo" https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil-ayuda.ps1 && move /y "%AYUDA%.nuevo" "%AYUDA%" >nul
+del "%AYUDA%.nuevo" 2>nul
+rem Java 17 o mas nuevo. Si no hay, el ayudante ofrece bajar un Java 21 portatil a
+rem %USERPROFILE%\.josm-perfiles\java (sin instalar nada). Para forzar uno: set AC3_JAVA=C:\ruta\java.exe
+set "JAVA=java"
+if "%AC3_JAVA%"=="" goto :buscarjava
+set "JAVA=%AC3_JAVA%"
+goto :tengojava
+:buscarjava
+if not exist "%AYUDA%" goto :tengojava
+powershell -NoProfile -ExecutionPolicy Bypass -File "%AYUDA%" -BuscarJava
+if errorlevel 1 ( pause & exit /b 1 )
+set "JTOKEN=java"
+set /p JTOKEN=<"%USERPROFILE%\.josm-perfiles\java-ruta.txt"
+if /i "%JTOKEN%"=="PORTATIL" set "JAVA=%USERPROFILE%\.josm-perfiles\java\jre\bin\java.exe"
+:tengojava
 echo Perfil desconocido: %P%
 exit /b 1
 :ok
@@ -32,15 +53,11 @@ curl -fL --retry 2 -o "%JAR%" https://josm.openstreetmap.de/josm-tested.jar && g
 echo Fallo; bajando la copia de AC3 en GitHub...
 curl -fL --retry 2 -o "%JAR%" https://github.com/ac3colombia/josm-perfiles/releases/latest/download/josm-tested.jar || exit /b 1
 :tengojar
-rem Ayudante en PowerShell: actualiza JOSM si hay version probada nueva y baja los plugins que falten.
-if not exist "%USERPROFILE%\.josm-perfiles" mkdir "%USERPROFILE%\.josm-perfiles"
-set "AYUDA=%USERPROFILE%\.josm-perfiles\josm-perfil-ayuda.ps1"
-curl -fsSL -o "%AYUDA%" https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil-ayuda.ps1
 rem Opciones de Java para Java 17 o mas nuevo (van ANTES de -jar).
 set OPC=--add-modules=java.scripting,java.sql --add-exports=java.base/sun.security.action=ALL-UNNAMED --add-exports=java.desktop/com.sun.imageio.spi=ALL-UNNAMED --add-exports=java.desktop/com.sun.imageio.plugins.jpeg=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.desktop/javax.imageio.spi=ALL-UNNAMED --add-opens=java.desktop/javax.swing.text.html=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED
 if /i not "%P%"=="normal" goto :perfil
-if exist "%AYUDA%" powershell -NoProfile -ExecutionPolicy Bypass -File "%AYUDA%" -Jar "%JAR%"
-java %OPC% -jar "%JAR%"
+if exist "%AYUDA%" powershell -NoProfile -ExecutionPolicy Bypass -File "%AYUDA%" -Jar "%JAR%" -Java "%JAVA%"
+"%JAVA%" %OPC% -jar "%JAR%"
 exit /b
 :perfil
 set "DIR=%USERPROFILE%\.josm-perfiles\%P%"
@@ -61,6 +78,6 @@ move /y "%LOCAL%.nuevo" "%LOCAL%" >nul
 echo El perfil %P% cambio en GitHub: lo actualizo.
 set CARGAR=1
 :abrir
-if exist "%AYUDA%" powershell -NoProfile -ExecutionPolicy Bypass -File "%AYUDA%" -Jar "%JAR%" -Config "%LOCAL%" -Plugins "%DIR%\plugins"
+if exist "%AYUDA%" powershell -NoProfile -ExecutionPolicy Bypass -File "%AYUDA%" -Jar "%JAR%" -Java "%JAVA%" -Config "%LOCAL%" -Plugins "%DIR%\plugins"
 set "LOCALURL=file:///%LOCAL:\=/%"
-if "%CARGAR%"=="1" ( java %OPC% -Djosm.home="%DIR%" -jar "%JAR%" --load-preferences="%LOCALURL%" ) else ( java %OPC% -Djosm.home="%DIR%" -jar "%JAR%" )
+if "%CARGAR%"=="1" ( "%JAVA%" %OPC% -Djosm.home="%DIR%" -jar "%JAR%" --load-preferences="%LOCALURL%" ) else ( "%JAVA%" %OPC% -Djosm.home="%DIR%" -jar "%JAR%" )

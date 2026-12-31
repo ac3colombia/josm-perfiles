@@ -1,0 +1,2 @@
+# Los .bat van con fin de línea de Windows (CRLF) tal cual: GitHub raw los sirve así.
+*.bat -text

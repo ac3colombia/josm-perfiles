@@ -9,6 +9,9 @@
     <tag key="expert" value="true"/>
     <tag key="osm-primitives.showid" value="true"/>
     <tag key="osm-server.upload-strategy" value="singlerequest"/>
+    <!-- Actualizar plugins sin preguntar (tras actualizar JOSM y cada cierto tiempo). Claves de PluginHandler, JOSM 19700. -->
+    <tag key="pluginmanager.version-based-update.policy" value="always"/>
+    <tag key="pluginmanager.time-based-update.policy" value="always"/>
     <list key="plugins">
       <entry value="PicLayer"/>
       <entry value="utilsplugin2"/>
