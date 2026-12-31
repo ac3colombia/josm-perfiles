@@ -37,6 +37,11 @@ OPC="--add-modules=java.scripting,java.sql \
 
 if [ ! -d "$DIR" ]; then
   mkdir -p "$DIR"
-  exec java $OPC -Djosm.home="$DIR" -jar "$JAR" --load-preferences="$CONF"
+  # JOSM no puede bajar --load-preferences por https al arrancar («HTTP factory has not been set»):
+  # se baja aquí y se le pasa como archivo local (file://).
+  LOCAL="$DIR/ac3-perfil-config.xml"
+  if command -v curl >/dev/null 2>&1; then curl -fsSL -o "$LOCAL" "$CONF"; else wget -qO "$LOCAL" "$CONF"; fi || {
+    echo "No pude bajar la configuración del perfil ($CONF)."; rmdir "$DIR" 2>/dev/null; exit 1; }
+  exec java $OPC -Djosm.home="$DIR" -jar "$JAR" --load-preferences="file://$LOCAL"
 fi
 exec java $OPC -Djosm.home="$DIR" -jar "$JAR"
