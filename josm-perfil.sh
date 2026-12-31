@@ -1,10 +1,10 @@
 #!/bin/sh
-# Abre JOSM con un perfil propio de AC3. Uso: ./josm-perfil.sh indoor   (o aceras, o rios)
+# Abre JOSM con un perfil propio de AC3. Uso: ./josm-perfil.sh indoor   (o aceras, rios, desastres)
 # Cada perfil tiene su carpeta (~/.josm-perfiles/<perfil>) con sus preferencias, plugins y caché.
 # La primera vez carga la configuración del perfil; después JOSM recuerda lo que cambies.
 # No necesita el josm.jnlp: este script pone las opciones de Java y, si no hay jar, lo baja.
 set -e
-P="${1:?Uso: $0 indoor|aceras|rios}"
+P="${1:?Uso: $0 indoor|aceras|rios|desastres}"
 JAR="${JOSM_JAR:-$HOME/josm-tested.jar}"
 DIR="$HOME/.josm-perfiles/$P"
 CONF="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/perfiles/$P/config.xml"

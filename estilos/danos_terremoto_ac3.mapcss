@@ -1,0 +1,90 @@
+/* ============================================================
+   Estilo de validacion - Danos Terremoto del Palmar (JOSM)
+   Evento: 2026ColombiaEarthquake-Palmar / 2026-08-10 / Q140984463
+
+   Las 4 etiquetas deben estar TODAS y con el texto EXACTO:
+     damage:type=earthquake
+     damage:date=2026-08-10
+     damage:event=2026ColombiaEarthquake-Palmar
+     damage:event:wikidata=Q140984463
+
+   COLORES:
+     Verde         = edificio OK (building) con las 4 etiquetas correctas
+     Azul          = destruido OK (destroyed:building) con las 4 correctas
+     Rojo          = tiene damage/destroyed pero INCOMPLETO o con valor MAL
+     Magenta       = building y destroyed:building a la vez (conflicto)
+
+   Uso: JOSM - Preferencias - Estilos de dibujo del mapa - "+" - desde archivo.
+   ============================================================ */
+
+meta {
+  title: "Danos Terremoto Palmar";
+  version: "3.0";
+}
+
+/* 1) BASE: cualquier objeto con etiqueta de dano o destroyed -> ROJO (revisar). */
+*[damage],
+*["damage:type"],
+*["damage:date"],
+*["damage:event"],
+*[damage:event:wikidata],
+*["destroyed:building"] {
+  color: #e74c3c;
+  width: 5;
+  dashes: 6,5;
+  fill-color: #e74c3c;
+  fill-opacity: 0.18;
+  symbol-shape: circle;
+  symbol-size: 16;
+  symbol-fill-color: #e74c3c;
+  symbol-stroke-color: #7d1c12;
+  symbol-stroke-width: 2;
+  text: "revisar";
+  text-color: #b21f0f;
+}
+
+/* 2) EDIFICIO OK: building + las 4 exactas -> VERDE */
+*[building]["damage:type"=earthquake]["damage:date"="2026-08-10"]["damage:event"="2026ColombiaEarthquake-Palmar"][damage:event:wikidata=Q140984463] {
+  color: #27ae60;
+  width: 5;
+  fill-color: #27ae60;
+  fill-opacity: 0.25;
+  symbol-shape: circle;
+  symbol-size: 16;
+  symbol-fill-color: #27ae60;
+  symbol-stroke-color: #145a32;
+  symbol-stroke-width: 2;
+  text: "OK";
+  text-color: #145a32;
+}
+
+/* 3) DESTRUIDO OK: destroyed:building + las 4 exactas -> AZUL */
+*["destroyed:building"]["damage:type"=earthquake]["damage:date"="2026-08-10"]["damage:event"="2026ColombiaEarthquake-Palmar"][damage:event:wikidata=Q140984463] {
+  color: #2980b9;
+  width: 6;
+  fill-color: #2980b9;
+  fill-opacity: 0.30;
+  symbol-shape: square;
+  symbol-size: 18;
+  symbol-fill-color: #2980b9;
+  symbol-stroke-color: #1b4f72;
+  symbol-stroke-width: 2;
+  text: "OK destruido";
+  text-color: #1b4f72;
+}
+
+/* 4) CONFLICTO: building y destroyed:building a la vez -> MAGENTA (gana siempre). */
+*[building]["destroyed:building"] {
+  color: #d81b60;
+  width: 7;
+  dashes: 3,3;
+  fill-color: #d81b60;
+  fill-opacity: 0.30;
+  symbol-shape: square;
+  symbol-size: 20;
+  symbol-fill-color: #d81b60;
+  symbol-stroke-color: #7a0f37;
+  symbol-stroke-width: 2;
+  text: "building + destroyed";
+  text-color: #7a0f37;
+}

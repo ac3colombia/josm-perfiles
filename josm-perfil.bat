@@ -1,10 +1,10 @@
 @echo off
-rem Abre JOSM con un perfil propio de AC3. Uso: josm-perfil.bat indoor   (o aceras, o rios)
+rem Abre JOSM con un perfil propio de AC3. Uso: josm-perfil.bat indoor   (o aceras, rios, desastres)
 rem No necesita el josm.jnlp: pone las opciones de Java y, si no hay jar, lo baja.
 rem Si tu josm-tested.jar está en otro lado: set JOSM_JAR=C:\ruta\josm-tested.jar antes de correrlo.
 setlocal
 set P=%1
-if "%P%"=="" ( echo Uso: josm-perfil.bat indoor^|aceras^|rios & exit /b 1 )
+if "%P%"=="" ( echo Uso: josm-perfil.bat indoor^|aceras^|rios^|desastres & exit /b 1 )
 if "%JOSM_JAR%"=="" ( set "JAR=%USERPROFILE%\josm-tested.jar" ) else ( set "JAR=%JOSM_JAR%" )
 set "DIR=%USERPROFILE%\.josm-perfiles\%P%"
 set CONF=https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/perfiles/%P%/config.xml

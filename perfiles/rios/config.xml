@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Perfil «rios» de AC3: mapeo de ríos y quebradas. Se agrega (append) a las preferencias del perfil la primera vez que se abre. -->
+<!-- Perfil «rios» de AC3: ríos y quebradas. Se carga la primera vez que se abre el perfil (carpeta nueva). -->
+<!-- operation=replace: con append, JOSM omite las listas que aún no existen en un perfil nuevo
+     (aviso «default value is unknown ... skipped»). Por eso cada lista trae completo lo que JOSM
+     tendría por defecto (estilo y reglas internas, sitio de imágenes de JOSM) más lo de AC3. -->
 <config>
-  <preferences operation="append">
+  <preferences operation="replace">
+    <!-- Comunes a todos los perfiles: modo experto, IDs visibles, subida en un solo envío. -->
+    <tag key="expert" value="true"/>
+    <tag key="osm-primitives.showid" value="true"/>
+    <tag key="osm-server.upload-strategy" value="singlerequest"/>
     <list key="plugins">
       <entry value="FastDraw"/>
       <entry value="continuosDownload"/>
       <entry value="utilsplugin2"/>
     </list>
     <list key="imagery.layers.sites">
+      <entry value="https://josm.openstreetmap.de/maps%&lt;?ids=&gt;"/>
       <entry value="https://raw.githubusercontent.com/ac3colombia/capas-josm/main/capas_ac3.xml"/>
     </list>
     <maps key="imagery.entries">
@@ -64,14 +72,101 @@
         <tag key="attribution_url" value="https://www.igac.gov.co/"/>
       </map>
     </maps>
+    <!-- Filtros listos (apagados): se encienden en la ventana Filtros (Alt+Mayús+F). -->
+    <maps key="filters.entries">
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value="waterway=*"/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="true"/>
+        <tag key="inverted" value="true"/>
+      </map>
+    </maps>
+    <!-- El estilo normal de JOSM va primero y explícito, y luego el de AC3. -->
     <maps key="mappaint.style.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valor predeterminado de JOSM (MapCSS)"/>
+        <tag key="ptoken" value="standard"/>
+        <tag key="url" value="resource://styles/standard/elemstyles.mapcss"/>
+      </map>
       <map>
         <tag key="active" value="true"/>
         <tag key="title" value="AC3 · ríos por tipo"/>
         <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/estilos/rios_ac3.mapcss"/>
       </map>
     </maps>
+    <list key="mappaint.style.known-defaults">
+      <entry value="resource://styles/standard/elemstyles.mapcss"/>
+    </list>
+    <!-- Reglas del validador: las internas de JOSM, las de Colombia y las de AC3. -->
     <maps key="validator.org.openstreetmap.josm.data.validation.tests.MapCSSTagChecker.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Direcciones"/>
+        <tag key="url" value="resource://data/validator/addresses.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Combinaciones de etiquetas"/>
+        <tag key="url" value="resource://data/validator/combinations.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Características en desuso"/>
+        <tag key="url" value="resource://data/validator/deprecated.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Geometría"/>
+        <tag key="url" value="resource://data/validator/geometry.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Viales"/>
+        <tag key="url" value="resource://data/validator/highway.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valores múltiples"/>
+        <tag key="url" value="resource://data/validator/multiple.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valores numéricos"/>
+        <tag key="url" value="resource://data/validator/numeric.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Religión"/>
+        <tag key="url" value="resource://data/validator/religion.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Relaciones"/>
+        <tag key="url" value="resource://data/validator/relation.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Territorios"/>
+        <tag key="url" value="resource://data/validator/territories.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Etiquetas innecesarias"/>
+        <tag key="url" value="resource://data/validator/unnecessary.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Wikipedia"/>
+        <tag key="url" value="resource://data/validator/wikipedia.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Colombia specific rules"/>
+        <tag key="url" value="https://raw.githubusercontent.com/OSM-Colombia/ColombianJosmValidator/main/Rules_Colombian-specific.validator.mapcss"/>
+      </map>
       <map>
         <tag key="active" value="true"/>
         <tag key="title" value="AC3 · reglas de ríos y quebradas"/>

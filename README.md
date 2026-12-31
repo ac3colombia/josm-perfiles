@@ -4,24 +4,35 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
 
 | Perfil | Para qué | Trae |
 |---|---|---|
-| `indoor` | Mapeo de interiores (por ejemplo los edificios de la UNAL para el SotM 2027) | Estilo de interiores por piso, reglas de interiores y ruteo indoor, PicLayer (planos), utilsplugin2, capas de AC3 |
-| `aceras` | Mapatones de aceras/andenes, bordillos y cruces | Estilo de bordillos por tipo, reglas de aceras, bordillos y cruces, utilsplugin2, capas de AC3 |
-| `rios` | Mapeo de ríos y quebradas | Estilo de ríos por tipo (río, quebrada, canal, zanja; intermitentes punteados; alcantarillas), reglas de ríos (cauce cerrado, área con waterway, intermittent, nombre «Quebrada» como river y «Río» como stream, abreviados, mayúsculas, alcantarillas, source), FastDraw (dibujo a mano alzada), continuosDownload (descarga automática de datos al moverse), utilsplugin2, y en el menú Imágenes las capas del IGAC: Ríos y quebradas, Drenaje sencillo 2016 y 2022, Drenaje doble 2022 |
+| `indoor` | Mapeo de interiores (por ejemplo los edificios de la UNAL para el SotM 2027) | Estilo de interiores por piso (activo), reglas de interiores y ruteo indoor, PicLayer (planos), utilsplugin2, urbaneye3d (ver los edificios en 3D), buildings_tools (dibujar edificios), opendata (abrir CSV, shapefile, etc.), capas de AC3 y 9 filtros listos |
+| `aceras` | Mapatones de aceras/andenes, bordillos y cruces | Estilo de bordillos por tipo, reglas de aceras, bordillos y cruces, utilsplugin2, capas de AC3 y 7 filtros listos |
+| `rios` | Mapeo de ríos y quebradas | Estilo de ríos por tipo (río, quebrada, canal, zanja; intermitentes punteados; alcantarillas), reglas de ríos (cauce cerrado, área con waterway, intermittent, nombre «Quebrada» como river y «Río» como stream, abreviados, mayúsculas, alcantarillas, source), FastDraw (dibujo a mano alzada), continuosDownload (descarga automática de datos al moverse), utilsplugin2, en el menú Imágenes las capas del IGAC (Ríos y quebradas, Drenaje sencillo 2016 y 2022, Drenaje doble 2022) y el filtro `waterway=*` |
+| `desastres` | Respuesta a desastres: validar edificios dañados o destruidos | Estilo de validación de daños (hoy, el del terremoto del Palmar), utilsplugin2, buildings_tools, capas de AC3 y 4 filtros listos |
+
+**Todos los perfiles traen además:**
+- Modo experto activado, los IDs de los objetos visibles y la subida en un solo envío (`singlerequest`).
+- El estilo normal de JOSM activo, junto con el de AC3 (el de AC3 va encima).
+- Las reglas internas del validador de JOSM, las **reglas de Colombia** ([OSM-Colombia/ColombianJosmValidator](https://github.com/OSM-Colombia/ColombianJosmValidator)) y las de AC3 del perfil.
+- Las capas de JOSM de siempre y las de AC3 ([ac3colombia/capas-josm](https://github.com/ac3colombia/capas-josm)) en el menú Imágenes.
 
 ## Cómo se usa
 
 1. Necesitas Java 17 o más nuevo. No hace falta el `josm.jnlp` ni bajar JOSM a mano: si no hay `josm-tested.jar` en tu carpeta personal (o en la ruta de la variable `JOSM_JAR`), el script lo baja de josm.openstreetmap.de, y si esa página falla, de la copia en [Releases](https://github.com/ac3colombia/josm-perfiles/releases) de este repositorio. El script también pone las opciones de Java que JOSM necesita (van antes de `-jar`).
 2. Descarga este repositorio (botón **Code > Download ZIP**).
-3. Abre el perfil (`indoor`, `aceras` o `rios`):
+3. Abre el perfil (`indoor`, `aceras`, `rios` o `desastres`):
    - Linux o Mac: `./josm-perfil.sh indoor`
    - Windows: `josm-perfil.bat indoor`
 4. La primera vez, JOSM carga la configuración del perfil desde este repositorio. Si los plugins no quedan activos, actívalos en Preferencias > Plugins y reinicia JOSM.
 
 Cada perfil guarda todo en `~/.josm-perfiles/<perfil>`. Para empezar de cero, borra esa carpeta.
 
+**Si ya habías abierto un perfil antes de esta versión**, borra su carpeta (`~/.josm-perfiles/<perfil>`, en Windows `%USERPROFILE%\.josm-perfiles\<perfil>`): la configuración solo se carga la primera vez, y la versión anterior podía quedar incompleta (ver abajo).
+
 ## Cómo funciona
 
-JOSM guarda sus preferencias en una carpeta. Con `-Djosm.home=<carpeta>` se le dice qué carpeta usar, así que cada perfil es una carpeta distinta. La primera vez se usa `--load-preferences` con el `config.xml` del perfil, que **agrega** (no reemplaza) los estilos, reglas, plugins y la lista de capas a lo que JOSM trae por defecto.
+JOSM guarda sus preferencias en una carpeta. Con `-Djosm.home=<carpeta>` se le dice qué carpeta usar, así que cada perfil es una carpeta distinta. La primera vez (cuando la carpeta del perfil no existe) se usa `--load-preferences` con el `config.xml` del perfil.
+
+El `config.xml` usa `operation="replace"` y no `append`. Motivo: con `append`, JOSM solo agrega a una lista que ya exista en las preferencias; en un perfil nuevo esas listas (estilos, reglas, plugins, filtros, capas) todavía no existen, y JOSM las **omite** con el aviso «Settings file asks to append preferences to … but its default value is unknown at this moment» (código de JOSM: `PreferencesUtils.appendPreferences`). Con `replace` cada lista queda tal cual está en el archivo; por eso el archivo trae completo lo que JOSM tendría por defecto: su estilo normal (`resource://styles/standard/elemstyles.mapcss`, marcado en `mappaint.style.known-defaults`), sus 12 reglas internas del validador (`resource://data/validator/*.mapcss`) y su sitio de imágenes (`https://josm.openstreetmap.de/maps`), más lo de AC3. Como solo se carga en una carpeta nueva, no borra nada tuyo.
 
 ## Contenido
 
@@ -40,6 +51,30 @@ Preguntas: contacto@ac3.org.co
 - **Sentido del agua:** la línea se dibuja de arriba (nacimiento) hacia abajo (desembocadura). Para ver las flechas: Preferencias > Vista > dibujar la dirección de las vías.
 - **Si ya abriste el perfil antes:** borra la carpeta `~/.josm-perfiles/rios` para que cargue el estilo y las reglas nuevas.
 - Las capas del IGAC sirven de guía: verifica con la imagen antes de trazar, y la licencia de algunas capas está por verificar [!].
+
+## Filtros
+
+Cada perfil trae filtros listos en la ventana **Filtros** (menú Ventanas > Filtros, o `Alt+Mayús+F`), todos **apagados**: se encienden con la casilla «E». Casi todos están «invertidos» (casilla «I»): muestran solo lo que cumple la búsqueda y ocultan o atenúan lo demás. «Ocultar» (casilla «H») quita del mapa lo filtrado; sin ella, solo se ve atenuado.
+
+| Perfil | Filtros (en ese orden) |
+|---|---|
+| `indoor` | `indoor=room` · `indoor=*` · `indoor=wall OR building=*` · `repeat_on` · `highway=corridor` · `indoor=corridor` · `"building:part"=*` · `window=*` · `-repeat_on=*` (este no está invertido) |
+| `aceras` | `barrier=kerb` · `sidewalk=*` · `highway=footway and footway=crossing` · `highway=footway and footway=sidewalk` · `highway=footway and -(footway=crossing or footway=sidewalk)` · `highway=footway AND -footway=*` (modo reemplazar) · `highway = /^(primary\|primary_link\|secondary\|secondary_link\|tertiary\|residential)/` (expresión regular) |
+| `rios` | `waterway=*` |
+| `desastres` | `"damage:type"=*` · `building=* OR "destroyed:building"=*` · `"destroyed:building"=*` · `"damage:date"=2026-08-10` |
+
+## Perfil `desastres`
+
+El estilo `estilos/danos_terremoto_ac3.mapcss` es el que se usó para validar los daños del **terremoto del Palmar (10-ago-2026)**. Colorea los edificios según tengan bien las 4 etiquetas del evento:
+
+- `damage:type=earthquake`
+- `damage:date=2026-08-10`
+- `damage:event=2026ColombiaEarthquake-Palmar`
+- `damage:event:wikidata=Q140984463`
+
+Verde = edificio (`building`) con las 4 correctas; azul = destruido (`destroyed:building`) con las 4 correctas; rojo = tiene etiquetas de daño pero le falta alguna o tiene un valor mal; magenta = tiene `building` y `destroyed:building` a la vez.
+
+**Para usarlo en otro evento:** copia el archivo, cambia en los selectores 2 y 3 los cuatro valores (tipo de daño, fecha, nombre del evento y el elemento de Wikidata del evento), cambia el `title` de `meta`, y en el perfil cambia la URL del estilo y el filtro de `"damage:date"` por la nueva fecha. Si el evento no es un sismo, `damage:type` cambia (por ejemplo `flood` o `landslide`) [!] verificar el valor en la wiki de OSM ([Key:damage](https://wiki.openstreetmap.org/wiki/Key:damage)) antes de mapear.
 
 ## Copia de JOSM en Releases
 
