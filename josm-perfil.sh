@@ -5,7 +5,8 @@
 #   «normal» abre tu JOSM de siempre (tus preferencias de siempre), solo que sin fallar por Java.
 #   Los perfiles de AC3 tienen su carpeta (~/.josm-perfiles/<perfil>) y se actualizan solos:
 #   cada vez que abres, el script mira si el perfil cambió en GitHub y, si cambió, lo vuelve a cargar.
-#   Para no actualizar: AC3_NO_ACTUALIZAR=1 ./josm-perfil.sh indoor
+#   También actualiza JOSM si hay una versión probada más nueva (josm.openstreetmap.de/tested).
+#   Para no actualizar nada: AC3_NO_ACTUALIZAR=1 ./josm-perfil.sh indoor
 set -e
 PERFILES="indoor aceras rios desastres"
 P="$1"
@@ -35,6 +36,14 @@ bajar() { # $1 = URL; descarga a un temporal y solo reemplaza si salió bien
 if [ ! -s "$JAR" ]; then
   echo "No encontré $JAR. Bajando JOSM (versión probada) de josm.openstreetmap.de..."
   bajar "$OFICIAL" || { echo "Falló; bajando la copia de AC3 en GitHub..."; bajar "$COPIA"; }
+elif [ -z "$AC3_NO_ACTUALIZAR" ]; then
+  # ¿Hay una versión probada más nueva? josm.openstreetmap.de/tested publica su número (p. ej. 19700).
+  NUEVA=$(traer "https://josm.openstreetmap.de/tested" /dev/stdout 2>/dev/null | tr -dc '0-9')
+  ACTUAL=$(java -jar "$JAR" --version 2>/dev/null | sed -n 's/^JOSM[^(]*(\([0-9]*\).*/\1/p' | head -1)
+  if [ -n "$NUEVA" ] && [ -n "$ACTUAL" ] && [ "$NUEVA" -gt "$ACTUAL" ]; then
+    echo "Hay una versión probada más nueva de JOSM ($ACTUAL -> $NUEVA). Bajándola..."
+    bajar "$OFICIAL" || echo "No se pudo bajar; sigo con la $ACTUAL."
+  fi
 fi
 
 # Opciones de Java que JOSM necesita con Java 17 o más nuevo (las mismas del josm.jnlp,
@@ -75,6 +84,28 @@ elif [ -z "$AC3_NO_ACTUALIZAR" ]; then
     fi
   else
     rm -f "$LOCAL.nuevo"; echo "Sin conexión a GitHub: abro el perfil como estaba."
+  fi
+fi
+# JOSM no baja solo los plugins de un perfil nuevo («no ha podido encontrar información sobre
+# los complementos»): el script baja los que falten, con sus dependencias, a $DIR/plugins.
+PLUG=$(sed -n '/<list key="plugins">/,/<\/list>/s/.*<entry value="\([^"]*\)".*/\1/p' "$LOCAL")
+if [ -n "$PLUG" ]; then
+  mkdir -p "$DIR/plugins"
+  FALTA=""; for x in $PLUG; do [ -s "$DIR/plugins/$x.jar" ] || FALTA=1; done
+  if [ -n "$FALTA" ] && traer "https://josm.openstreetmap.de/plugin" "$DIR/plugins/.lista.txt"; then
+    TODOS=$(awk -v pedidos="$PLUG" '
+      /^[^\t ]/ { split($0, a, ";"); n = a[1]; sub(/\.jar$/, "", n); url[n] = substr($0, length(a[1]) + 2); cur = n; next }
+      /Plugin-Requires:/ { r = $0; sub(/.*Plugin-Requires:[ \t]*/, "", r); req[cur] = r }
+      function poner(x,   i, k, d) { if (x == "" || (x in hecho)) return; hecho[x] = 1
+        k = split(req[x], d, /[;, ]+/); for (i = 1; i <= k; i++) poner(d[i]); print x ";" url[x] }
+      END { k = split(pedidos, p, /[ \n]+/); for (i = 1; i <= k; i++) poner(p[i]) }' "$DIR/plugins/.lista.txt")
+    for linea in $TODOS; do
+      n=${linea%%;*}; u=${linea#*;}
+      if [ ! -s "$DIR/plugins/$n.jar" ] && [ -n "$u" ]; then
+        echo "Bajando el plugin $n..."; traer "$u" "$DIR/plugins/$n.jar" || rm -f "$DIR/plugins/$n.jar"
+      fi
+    done
+    rm -f "$DIR/plugins/.lista.txt"
   fi
 fi
 if [ -n "$CARGAR" ]; then

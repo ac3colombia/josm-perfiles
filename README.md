@@ -28,6 +28,8 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
 
 **Actualización automática.** Cada vez que abres un perfil, el script baja su `config.xml` de GitHub y lo compara con el que tienes. Si cambió, lo vuelve a cargar: se reemplazan las listas que trae el perfil (plugins, estilos, reglas, capas y filtros) y se conservan tu sesión de OSM, el historial y las ventanas. Si agregaste a mano un estilo, regla o filtro a un perfil, se pierde al actualizar: lo personal conviene ponerlo en el perfil `normal`. Sin conexión, abre el perfil como estaba. Para no actualizar: `AC3_NO_ACTUALIZAR=1 ./josm-perfil.sh indoor` (en Windows, `set AC3_NO_ACTUALIZAR=1`).
 
+**Plugins y versión de JOSM.** JOSM no baja solo los plugins de un perfil nuevo (avisa «no ha podido encontrar información sobre los complementos»), así que el script baja los que falten, con sus dependencias, a `~/.josm-perfiles/<perfil>/plugins`. También compara tu jar con la versión probada que publica https://josm.openstreetmap.de/tested y, si hay una más nueva, la baja. En Windows esto lo hace `josm-perfil-ayuda.ps1`, que el `.bat` baja y corre solo. `AC3_NO_ACTUALIZAR=1` apaga ambas cosas.
+
 **Por qué no se pasa la URL directo a JOSM:** al arrancar con pantalla, JOSM no puede bajar por https el archivo de `--load-preferences` («HTTP factory has not been set»). El script lo baja a `~/.josm-perfiles/<perfil>/ac3-perfil-config.xml` y se lo pasa como archivo local.
 
 Cada perfil guarda todo en `~/.josm-perfiles/<perfil>`. Para empezar de cero, borra esa carpeta.
