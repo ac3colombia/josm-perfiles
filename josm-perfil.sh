@@ -173,7 +173,7 @@ elif [ -z "$AC3_NO_ACTUALIZAR" ]; then
   if traer "$CONF" "$LOCAL.nuevo" 2>/dev/null; then
     if cmp -s "$LOCAL" "$LOCAL.nuevo"; then rm -f "$LOCAL.nuevo"
     else
-      mv "$LOCAL.nuevo" "$LOCAL"; CARGAR=1
+      mv "$LOCAL.nuevo" "$LOCAL"; CARGAR=2
       echo "El perfil $P cambió en GitHub: lo actualizo (se conservan tu sesión de OSM, historial y ventanas)."
     fi
   else
@@ -201,6 +201,12 @@ if [ -n "$PLUG" ]; then
     done
     rm -f "$DIR/plugins/.lista.txt"
   fi
+fi
+if [ "$CARGAR" = 2 ]; then
+  # Al actualizar el perfil no se toca la zona de descarga: se conserva la última que bajaste.
+  # La zona de Colombia (osm-download.bounds) solo se pone la primera vez.
+  grep -v 'key="osm-download.bounds"' "$LOCAL" > "$DIR/ac3-perfil-actualizacion.xml"
+  exec "$JAVA" $OPC -Djosm.home="$DIR" -jar "$JAR" --load-preferences="file://$DIR/ac3-perfil-actualizacion.xml"
 fi
 if [ -n "$CARGAR" ]; then
   exec "$JAVA" $OPC -Djosm.home="$DIR" -jar "$JAR" --load-preferences="file://$LOCAL"

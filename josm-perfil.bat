@@ -80,8 +80,10 @@ curl -fsSL -o "%LOCAL%.nuevo" "%CONF%" || ( echo Sin conexion a GitHub: abro el 
 fc /b "%LOCAL%" "%LOCAL%.nuevo" >nul && ( del "%LOCAL%.nuevo" & goto :abrir )
 move /y "%LOCAL%.nuevo" "%LOCAL%" >nul
 echo El perfil %P% cambio en GitHub: lo actualizo.
-set CARGAR=1
+set CARGAR=2
 :abrir
 if exist "%AYUDA%" powershell -NoProfile -ExecutionPolicy Bypass -File "%AYUDA%" -Jar "%JAR%" -Java "%JAVA%" -Config "%LOCAL%" -Plugins "%DIR%\plugins"
+rem Al actualizar el perfil se conserva la ultima zona descargada: la de Colombia solo va la primera vez.
+if "%CARGAR%"=="2" ( findstr /v /c:"osm-download.bounds" "%LOCAL%" > "%DIR%\ac3-perfil-actualizacion.xml" & set "LOCAL=%DIR%\ac3-perfil-actualizacion.xml" & set CARGAR=1 )
 set "LOCALURL=file:///%LOCAL:\=/%"
 if "%CARGAR%"=="1" ( "%JAVA%" %OPC% -Djosm.home="%DIR%" -jar "%JAR%" --load-preferences="%LOCALURL%" ) else ( "%JAVA%" %OPC% -Djosm.home="%DIR%" -jar "%JAR%" )
