@@ -1,6 +1,6 @@
 #!/bin/sh
 # Abre JOSM sin OpenWebStart ni josm.jnlp, con las opciones de Java ya puestas.
-# Uso: ./josm-perfil.sh [indoor|aceras|rios|desastres|normal]
+# Uso: ./josm-perfil.sh [indoor|aceras|rios|desastres|notas|normal]
 #   Sin nada, pregunta cuál abrir.
 #   «normal» abre tu JOSM de siempre (tus preferencias de siempre), solo que sin fallar por Java.
 #   Los perfiles de AC3 tienen su carpeta (~/.josm-perfiles/<perfil>) y se actualizan solos:
@@ -10,7 +10,7 @@
 #   Si no hay Java 17 o más nuevo, ofrece bajar uno portátil a ~/.josm-perfiles/java.
 #   Para usar un java concreto: AC3_JAVA=/ruta/a/bin/java ./josm-perfil.sh indoor
 set -e
-PERFILES="indoor aceras rios desastres"
+PERFILES="indoor aceras rios desastres notas"
 P="$1"
 if [ -z "$P" ]; then
   echo "¿Qué quieres abrir?"
@@ -18,10 +18,11 @@ if [ -z "$P" ]; then
   echo "  2) aceras     andenes, bordillos y cruces"
   echo "  3) rios       ríos y quebradas"
   echo "  4) desastres  daños por desastres"
-  echo "  5) normal     tu JOSM de siempre, sin perfil de AC3"
+  echo "  5) notas      resolver notas de OSM"
+  echo "  6) normal     tu JOSM de siempre, sin perfil de AC3"
   printf "Escribe el número y Enter: "
   read -r R
-  case "$R" in 1) P=indoor;; 2) P=aceras;; 3) P=rios;; 4) P=desastres;; 5) P=normal;; *) echo "Opción no válida"; exit 1;; esac
+  case "$R" in 1) P=indoor;; 2) P=aceras;; 3) P=rios;; 4) P=desastres;; 5) P=notas;; 6) P=normal;; *) echo "Opción no válida"; exit 1;; esac
 fi
 case " $PERFILES normal " in *" $P "*) ;; *) echo "Perfil desconocido: $P (usa: $PERFILES normal)"; exit 1;; esac
 

@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Preajustes de AC3 para JOSM (menú Preajustes > AC3 y botón «AC3» de la barra de herramientas).
+     Etiquetas acordadas por AC3; cada una revisada en la wiki de OSM y en taginfo (30-dic-2026).
+     Se valida con TaggingPresetReader.readAll de JOSM 19700. -->
+<presets xmlns="http://josm.openstreetmap.de/tagging-preset-1.0"
+         author="AC3 - Asociación de Cartografía Colaborativa de Colombia"
+         version="2026-12-30"
+         shortdescription="AC3: interiores, emergencia, aceras y desastres"
+         description="Preajustes de AC3 (capítulo de OpenStreetMap en Colombia): interiores, emergencia, aceras/andenes y daños por desastres."
+         link="https://github.com/ac3colombia/josm-perfiles">
+
+  <!-- Piso del edificio (Simple Indoor Tagging). -->
+  <chunk id="nivel">
+    <text key="level" text="Piso (level: 0 = planta baja, -1 = sótano)" use_last_as_default="true"/>
+  </chunk>
+  <chunk id="nivel_ref">
+    <text key="level:ref" text="Piso como aparece en el edificio (level:ref, si es distinto)"/>
+  </chunk>
+
+  <group name="AC3" icon="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/presets/iconos/ac3_simbolo.svg">
+
+    <!-- ============================ INTERIORES ============================ -->
+    <group name="Interiores" icon="presets/landmark/building.svg">
+      <item name="Cuarto o espacio" icon="presets/landmark/building.svg" type="closedway,multipolygon" preset_name_label="true">
+        <link wiki="Tag:indoor=room"/>
+        <key key="indoor" value="room"/>
+        <reference ref="nivel"/>
+        <text key="name" text="Nombre"/>
+        <text key="ref" text="Número o código del cuarto (ref)"/>
+        <combo key="room" text="Uso del cuarto (room)" editable="true"
+               values="classroom,office,laboratory,toilets,storage,technical,auditorium,library,shop,kitchen,waiting,stairs,elevator"
+               display_values="Salón de clase,Oficina,Laboratorio,Baños,Depósito,Cuarto técnico,Auditorio,Biblioteca,Tienda,Cocina,Sala de espera,Escaleras,Ascensor"/>
+        <optional>
+          <reference ref="nivel_ref"/>
+        </optional>
+      </item>
+      <item name="Pasillo de ruteo (línea)" icon="presets/transport/way/way_pedestrian.svg" type="way" preset_name_label="true">
+        <label text="Línea por el centro del pasillo, para calcular rutas dentro del edificio."/>
+        <link wiki="Tag:highway=corridor"/>
+        <key key="highway" value="corridor"/>
+        <reference ref="nivel"/>
+        <optional>
+          <text key="name" text="Nombre"/>
+          <reference ref="nivel_ref"/>
+        </optional>
+      </item>
+      <item name="Puerta" icon="presets/misc/entrance_yes.svg" type="node" preset_name_label="true">
+        <link wiki="Key:door"/>
+        <combo key="door" text="Tipo de puerta (door)" default="hinged" editable="true"
+               values="hinged,sliding,revolving,automatic,double,folding,overhead,no"
+               display_values="Batiente,Corrediza,Giratoria,Automática,Doble,Plegable,Enrollable o basculante,Vano sin puerta"/>
+        <reference ref="nivel"/>
+        <optional>
+          <text key="ref" text="Número de la puerta (ref)"/>
+          <reference ref="nivel_ref"/>
+        </optional>
+      </item>
+      <item name="Escalera" icon="presets/transport/way/steps.svg" type="way" preset_name_label="true">
+        <label text="Línea de la escalera; level con los pisos que une (por ejemplo 0;1)."/>
+        <link wiki="Tag:highway=steps"/>
+        <key key="highway" value="steps"/>
+        <reference ref="nivel"/>
+        <optional>
+          <text key="repeat_on" text="Se repite en los pisos (repeat_on, por ejemplo 1;2;3)"/>
+          <text key="step_count" text="Número de escalones (step_count)"/>
+          <combo key="handrail" text="Pasamanos (handrail)" values="yes,no" display_values="Sí,No"/>
+        </optional>
+      </item>
+    </group>
+
+    <!-- ============================ EMERGENCIA ============================ -->
+    <group name="Emergencia" icon="presets/emergency/assembly_point.svg">
+      <item name="Salida de emergencia" icon="presets/misc/entrance_emergency.svg" type="node" preset_name_label="true">
+        <label text="Nodo sobre el muro o contorno del edificio."/>
+        <link wiki="Tag:entrance=emergency"/>
+        <key key="entrance" value="emergency"/>
+        <combo key="door" text="Tipo de puerta (door)" default="hinged" editable="true"
+               values="hinged,sliding,double,automatic,no"
+               display_values="Batiente,Corrediza,Doble,Automática,Vano sin puerta"/>
+        <reference ref="nivel"/>
+      </item>
+      <item name="Punto de encuentro" icon="presets/emergency/assembly_point.svg" type="node,closedway" preset_name_label="true">
+        <link wiki="Tag:emergency=assembly_point"/>
+        <key key="emergency" value="assembly_point"/>
+        <text key="name" text="Nombre (por ejemplo «Punto de encuentro 3»)"/>
+        <key key="source" value="survey"/>
+      </item>
+      <item name="Extintor" icon="presets/emergency/fire_extinguisher.svg" type="node" preset_name_label="true">
+        <link wiki="Tag:emergency=fire_extinguisher"/>
+        <key key="emergency" value="fire_extinguisher"/>
+        <reference ref="nivel"/>
+      </item>
+      <item name="Pulsador de alarma de incendio" icon="presets/emergency/siren.svg" type="node" preset_name_label="true">
+        <label text="Sin indoor=yes: basta con level."/>
+        <link wiki="Tag:emergency=fire_alarm_box"/>
+        <key key="emergency" value="fire_alarm_box"/>
+        <reference ref="nivel"/>
+      </item>
+      <item name="Camilla" icon="presets/emergency/ambulance_station.svg" type="node" preset_name_label="true">
+        <link wiki="Tag:emergency=stretcher"/>
+        <key key="emergency" value="stretcher"/>
+        <reference ref="nivel"/>
+      </item>
+      <item name="Desfibrilador (DEA)" icon="presets/emergency/aed.svg" type="node" preset_name_label="true">
+        <link wiki="Tag:emergency=defibrillator"/>
+        <key key="emergency" value="defibrillator"/>
+        <key key="indoor" value="yes"/>
+        <reference ref="nivel"/>
+      </item>
+      <item name="Ruta de evacuación en interiores (relación)" icon="presets/misc/route.svg" type="relation" preset_name_label="true">
+        <label text="Esquema en borrador (aún no aprobado): User:Angoca/Indoor_evacuation_routes."/>
+        <label text="Miembros en orden: pasillos y escaleras (forward/backward), la puerta de salida (exit) y el punto de encuentro (assembly_point)."/>
+        <link wiki="User:Angoca/Indoor_evacuation_routes"/>
+        <key key="type" value="route"/>
+        <key key="route" value="evacuation"/>
+        <combo key="evacuation_route" text="Amenaza (evacuation_route)" default="fire;earthquake" editable="true"
+               values="fire;earthquake,fire,earthquake"
+               display_values="Incendio y sismo,Incendio,Sismo"/>
+        <key key="indoor" value="yes"/>
+        <reference ref="nivel"/>
+        <text key="name" text="Nombre (por ejemplo «Ruta de evacuación 310 piso 1»)"/>
+        <optional>
+          <reference ref="nivel_ref"/>
+        </optional>
+        <roles>
+          <role key="forward" text="Tramo en el sentido de la vía" requisite="required" type="way"/>
+          <role key="backward" text="Tramo en sentido contrario a la vía" requisite="optional" type="way"/>
+          <role key="exit" text="Puerta de salida del edificio" requisite="optional" type="node" count="1"/>
+          <role key="assembly_point" text="Punto de encuentro" requisite="optional" type="node,closedway" count="1"/>
+        </roles>
+      </item>
+    </group>
+
+    <!-- ============================ ACERAS ============================ -->
+    <group name="Aceras" icon="presets/transport/way/dedicated_footway.svg">
+      <item name="Acera o andén" icon="presets/transport/way/dedicated_footway.svg" type="way" preset_name_label="true">
+        <link wiki="Tag:footway=sidewalk"/>
+        <key key="highway" value="footway"/>
+        <key key="footway" value="sidewalk"/>
+        <combo key="surface" text="Superficie (surface)" editable="true"
+               values="concrete,paving_stones,asphalt,concrete:plates,sett,unhewn_cobblestone,ground,gravel,grass"
+               display_values="Concreto,Adoquín,Asfalto,Placas de concreto,Piedra labrada,Piedra sin labrar,Tierra,Grava,Pasto"/>
+        <optional>
+          <text key="width" text="Ancho en metros (width, por ejemplo 1.5)"/>
+          <combo key="smoothness" text="Estado (smoothness)" values="excellent,good,intermediate,bad,very_bad"
+                 display_values="Excelente,Bueno,Regular,Malo,Muy malo"/>
+        </optional>
+      </item>
+      <item name="Cruce peatonal" icon="presets/vehicle/crossing.svg" type="way" preset_name_label="true">
+        <link wiki="Tag:footway=crossing"/>
+        <key key="highway" value="footway"/>
+        <key key="footway" value="crossing"/>
+        <combo key="crossing" text="Tipo de cruce (crossing)" editable="true"
+               values="uncontrolled,traffic_signals,marked,unmarked,informal,no"
+               display_values="Sin semáforo,Con semáforo,Señalizado (con pintura),Sin señalizar,Informal,No se puede cruzar"/>
+      </item>
+      <item name="Bordillo o sardinel" icon="presets/barrier/kerb.svg" type="node,way" preset_name_label="true">
+        <label text="Nodo donde la acera se une al cruce."/>
+        <link wiki="Tag:barrier=kerb"/>
+        <key key="barrier" value="kerb"/>
+        <combo key="kerb" text="Altura del bordillo (kerb)" values="raised,lowered,flush"
+               display_values="Elevado,Rebajado,A ras"/>
+      </item>
+    </group>
+
+    <!-- ============================ DESASTRES ============================ -->
+    <group name="Desastres" icon="presets/misc/danger.svg">
+      <item name="Daño por terremoto (Palmar 2026)" icon="presets/sightseeing/ruins.svg" type="node,closedway,multipolygon" preset_name_label="false">
+        <label text="Se agrega al edificio. Valores por defecto: terremoto del Palmar (10-ago-2026)."/>
+        <label text="Para otro evento cambia la fecha, el evento y su Wikidata: JOSM recuerda el último valor usado."/>
+        <link wiki="Key:damage"/>
+        <combo key="damage:type" text="Tipo de daño (damage:type)" default="earthquake" use_last_as_default="force" editable="true"
+               values="earthquake" display_values="Terremoto"/>
+        <text key="damage:date" text="Fecha del evento (damage:date)" default="2026-08-10" use_last_as_default="force"/>
+        <text key="damage:event" text="Evento (damage:event)" default="2026ColombiaEarthquake-Palmar" use_last_as_default="force"/>
+        <text key="damage:event:wikidata" text="Wikidata del evento (damage:event:wikidata)" default="Q140984463" use_last_as_default="force"/>
+      </item>
+    </group>
+
+  </group>
+</presets>

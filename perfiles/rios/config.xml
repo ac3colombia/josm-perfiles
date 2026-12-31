@@ -86,6 +86,67 @@
         <tag key="inverted" value="true"/>
       </map>
     </maps>
+    <!-- Preajustes: los internos de JOSM y los de AC3 (menú Preajustes > AC3). Clave de PresetPrefHelper, JOSM 19700. -->
+    <maps key="taggingpreset.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Preajuste interno"/>
+        <tag key="url" value="resource://data/defaultpresets.xml"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · preajustes"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/presets/ac3_presets.xml"/>
+      </map>
+    </maps>
+    <!-- Barra de herramientas: la de JOSM 19700 (deftoolbar de ToolbarPreferences) y al final el botón «AC3» (grupo de preajustes). -->
+    <list key="toolbar">
+      <entry value="open"/>
+      <entry value="save"/>
+      <entry value="download"/>
+      <entry value="upload"/>
+      <entry value="|"/>
+      <entry value="undo"/>
+      <entry value="redo"/>
+      <entry value="|"/>
+      <entry value="dialogs/search"/>
+      <entry value="preference"/>
+      <entry value="|"/>
+      <entry value="splitway"/>
+      <entry value="combineway"/>
+      <entry value="wayflip"/>
+      <entry value="|"/>
+      <entry value="imagery-offset"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Highways/Streets"/>
+      <entry value="tagginggroup_Highways/Ways"/>
+      <entry value="tagginggroup_Highways/Waypoints"/>
+      <entry value="tagginggroup_Highways/Barriers"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Transport/Car"/>
+      <entry value="tagginggroup_Transport/Public Transport"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Facilities/Tourism"/>
+      <entry value="tagginggroup_Facilities/Food+Drinks"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Man Made/Historic Places"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Man Made/Man Made"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_AC3"/>
+    </list>
+    <!-- Tecla Z (sola) para encender y apagar la descarga continua (plugin continuosDownload).
+         Formato de Shortcut(String) de JOSM 19700: longText, requestedKey, requestedGroup, assignedKey (90 = Z),
+         assignedModifier (0 = sin Ctrl/Alt/Mayús), assignedDefault, assignedUser. -->
+    <list key="shortcut.entry.continuosdownload:activate">
+      <entry value="Toggle the continuous download on/off"/>
+      <entry value="65535"/>
+      <entry value="5000"/>
+      <entry value="90"/>
+      <entry value="0"/>
+      <entry value="false"/>
+      <entry value="true"/>
+    </list>
     <!-- El estilo normal de JOSM va primero y explícito, y luego el de AC3. -->
     <maps key="mappaint.style.entries">
       <map>

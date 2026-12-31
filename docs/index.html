@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfiles de JOSM de AC3 · JOSM listo para mapear</title>
-<meta name="description" content="Un script que abre JOSM listo para mapear, sin pelear con Java ni OpenWebStart, con perfiles de AC3 para interiores, aceras, ríos y desastres.">
+<meta name="description" content="Un script que abre JOSM listo para mapear, sin pelear con Java ni OpenWebStart, con perfiles de AC3 para interiores, aceras, ríos, desastres y notas de OSM.">
 <link rel="icon" type="image/png" sizes="32x32" href="marca/AC3_favicon_32px.png">
 <link rel="apple-touch-icon" href="marca/AC3_favicon_180px.png">
 <meta property="og:title" content="Perfiles de JOSM de AC3">
@@ -58,6 +58,7 @@ section.niebla .tarjeta{border-color:#fff}
 code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:.92em}
 p code,li code,td code{background:var(--niebla);padding:1px 6px;border-radius:5px;word-break:break-word}
 section.niebla p code,section.niebla li code{background:#fff}
+kbd{font-family:inherit;font-size:.9em;font-weight:600;background:#fff;border:1px solid #c9cfe6;border-bottom-width:2px;border-radius:5px;padding:0 6px;color:var(--azul,#001487)}
 /* Comandos */
 .sistema{margin-bottom:14px}
 .sistema h3{font-size:16px;margin:16px 0 6px;color:var(--noche)}
@@ -136,7 +137,7 @@ footer p{margin:6px 0}
 <section id="descargar">
   <div class="envoltura">
     <h2>Bájalo y ábrelo con un comando</h2>
-    <p class="sub">Copia el comando de tu sistema y pégalo en una terminal. Baja solo el script (no hace falta el repositorio entero) y lo abre. Sin nada más, te pregunta qué perfil quieres; también puedes escribirlo al final: <code>indoor</code>, <code>aceras</code>, <code>rios</code>, <code>desastres</code> o <code>normal</code>.</p>
+    <p class="sub">Copia el comando de tu sistema y pégalo en una terminal. Baja solo el script (no hace falta el repositorio entero) y lo abre. Sin nada más, te pregunta qué perfil quieres; también puedes escribirlo al final: <code>indoor</code>, <code>aceras</code>, <code>rios</code>, <code>desastres</code>, <code>notas</code> o <code>normal</code>.</p>
 
     <div class="sistema">
       <h3>Linux y Mac · con curl</h3>
@@ -194,7 +195,7 @@ footer p{margin:6px 0}
         <span class="etiqueta">aceras</span>
         <p>Mapatones de aceras o andenes, bordillos y cruces.</p>
         <dl>
-          <dt>Plugins</dt><dd>utilsplugin2</dd>
+          <dt>Plugins</dt><dd>utilsplugin2, continuosDownload (baja datos al recorrer la zona; se enciende y apaga con la tecla <kbd>Z</kbd>)</dd>
           <dt>Estilo y reglas</dt><dd>Bordillos coloreados por tipo; reglas de aceras, bordillos y cruces</dd>
           <dt>Filtros</dt><dd>7 listos: <code>barrier=kerb</code>, <code>sidewalk=*</code>, cruces, aceras, vías principales…</dd>
         </dl>
@@ -204,7 +205,7 @@ footer p{margin:6px 0}
         <span class="etiqueta">rios</span>
         <p>Ríos, quebradas, canales y zanjas, con su sentido de flujo.</p>
         <dl>
-          <dt>Plugins</dt><dd>FastDraw (dibujo a mano alzada), continuosDownload (baja datos al moverte), utilsplugin2</dd>
+          <dt>Plugins</dt><dd>FastDraw (dibujo a mano alzada), continuosDownload (baja datos al moverte; tecla <kbd>Z</kbd>), utilsplugin2</dd>
           <dt>Estilo y reglas</dt><dd>Estilo por tipo (intermitentes punteados, alcantarillas); reglas de cauces, nombres y <code>intermittent</code></dd>
           <dt>Capas</dt><dd>Del IGAC: ríos y quebradas, drenaje sencillo 2016 y 2022, drenaje doble 2022</dd>
           <dt>Filtros</dt><dd><code>waterway=*</code></dd>
@@ -221,6 +222,16 @@ footer p{margin:6px 0}
         </dl>
       </article>
       <article class="tarjeta perfil">
+        <h3><img src="marca/iconos/AC3_icono_mapaton_azul.svg" alt="">Notas de OSM</h3>
+        <span class="etiqueta">notas</span>
+        <p>Resolver las notas que la gente deja en el mapa de OpenStreetMap.</p>
+        <dl>
+          <dt>Plugins</dt><dd>notesolver (cerrar notas al subir), continuosDownload (tecla <kbd>Z</kbd>), FastDraw, damn, utilsplugin2, reverter, todo, Mapillary, panoramax (fotos de calle), imagery_offset_db</dd>
+          <dt>Notas</dt><dd>El panel de notas ya viene en JOSM: menú <strong>Ventanas &gt; Notas</strong>. En Imágenes están las capas «AC3 · Open OSM Notes layer» y «AC3 · Closed OSM Notes layer»</dd>
+          <dt>Estilo y reglas</dt><dd>El estilo normal de JOSM; reglas internas y de Colombia</dd>
+        </dl>
+      </article>
+      <article class="tarjeta perfil">
         <h3><img src="marca/iconos/AC3_icono_edicion_azul.svg" alt="">Normal</h3>
         <span class="etiqueta">normal</span>
         <p>Tu JOSM de siempre, con tus preferencias y plugins, sin nada de AC3.</p>
@@ -234,10 +245,11 @@ footer p{margin:6px 0}
       <h3>Todos los perfiles de AC3 traen además</h3>
       <ul>
         <li>Modo experto, los IDs de los objetos visibles y la subida en un solo envío.</li>
-        <li>El estilo normal de JOSM activo, con el de AC3 encima.</li>
+        <li>El estilo normal de JOSM activo, con el de AC3 encima (<code>notas</code> no trae estilo ni reglas propias).</li>
         <li>Las reglas internas del validador, las <a href="https://github.com/OSM-Colombia/ColombianJosmValidator">reglas de Colombia</a> y las de AC3 del perfil.</li>
         <li>Las capas de JOSM y las de AC3 (<a href="https://github.com/ac3colombia/capas-josm">capas-josm</a>) en el menú Imágenes.</li>
         <li>Actualización de plugins sin preguntar.</li>
+        <li>Los <strong>preajustes de AC3</strong> (menú Preajustes &gt; AC3) y su botón con el logo de AC3 al final de la barra de herramientas: interiores, emergencia, aceras y desastres.</li>
       </ul>
     </div>
   </div>
@@ -288,6 +300,21 @@ footer p{margin:6px 0}
     <details>
       <summary>¿Agregué un estilo o un filtro a un perfil y desapareció?</summary>
       <p>Cuando el perfil cambia en GitHub, se reemplazan sus listas (plugins, estilos, reglas, capas y filtros). Lo personal conviene ponerlo en el perfil <code>normal</code>.</p>
+    </details>
+    <details>
+      <summary>¿Qué trae el botón de AC3 de la barra de herramientas?</summary>
+      <p>Es el grupo de <strong>preajustes de AC3</strong> (también en el menú Preajustes &gt; AC3). Al hacer clic se abre un menú con las etiquetas que AC3 acordó:</p>
+      <ul>
+        <li><strong>Interiores:</strong> cuarto (<code>indoor=room</code>, piso, nombre, número y uso), pasillo de ruteo (<code>highway=corridor</code>), puerta (<code>door=*</code>) y escalera (<code>highway=steps</code>, con <code>repeat_on</code> opcional).</li>
+        <li><strong>Emergencia:</strong> salida de emergencia, punto de encuentro, extintor, pulsador de alarma, camilla, desfibrilador (DEA) y ruta de evacuación en interiores (relación; esquema en borrador, <a href="https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes">User:Angoca/Indoor_evacuation_routes</a>).</li>
+        <li><strong>Aceras:</strong> acera o andén (<code>footway=sidewalk</code>, superficie y ancho), cruce (<code>footway=crossing</code>) y bordillo (<code>kerb=raised/lowered/flush</code>).</li>
+        <li><strong>Desastres:</strong> daño por terremoto, con los valores del Palmar ya puestos (fecha, evento y Wikidata). Para otro evento se cambian una vez y JOSM recuerda los últimos.</li>
+      </ul>
+      <p>Si personalizas la barra de herramientas, se vuelve a la de AC3 cuando el perfil se actualice.</p>
+    </details>
+    <details>
+      <summary>¿Cómo enciendo la descarga continua?</summary>
+      <p>En los perfiles <code>aceras</code>, <code>rios</code> y <code>notas</code>, con la tecla <kbd>Z</kbd> (sola, sin Ctrl: <kbd>Ctrl</kbd>+<kbd>Z</kbd> sigue siendo deshacer). Se enciende y se apaga igual. Con ella encendida, JOSM baja los datos de OSM al moverte por el mapa; no la uses a zoom muy alejado. El atajo se puede cambiar en Preferencias &gt; Atajos de teclado (busca «continuous download»).</p>
     </details>
     <details>
       <summary>Windows me dice «Windows protegió su PC»</summary>

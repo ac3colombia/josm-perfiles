@@ -7,15 +7,17 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
 | Perfil | Para qué | Trae |
 |---|---|---|
 | `indoor` | Mapeo de interiores (por ejemplo los edificios de la UNAL para el SotM 2027) | Estilo de interiores por piso (activo), reglas de interiores y ruteo indoor, PicLayer (planos), utilsplugin2, urbaneye3d (ver los edificios en 3D), buildings_tools (dibujar edificios), opendata (abrir CSV, shapefile, etc.), capas de AC3 y 9 filtros listos |
-| `aceras` | Mapatones de aceras/andenes, bordillos y cruces | Estilo de bordillos por tipo, reglas de aceras, bordillos y cruces, utilsplugin2, capas de AC3 y 7 filtros listos |
-| `rios` | Mapeo de ríos y quebradas | Estilo de ríos por tipo (río, quebrada, canal, zanja; intermitentes punteados; alcantarillas), reglas de ríos (cauce cerrado, área con waterway, intermittent, nombre «Quebrada» como river y «Río» como stream, abreviados, mayúsculas, alcantarillas, source), FastDraw (dibujo a mano alzada), continuosDownload (descarga automática de datos al moverse), utilsplugin2, en el menú Imágenes las capas del IGAC (Ríos y quebradas, Drenaje sencillo 2016 y 2022, Drenaje doble 2022) y el filtro `waterway=*` |
+| `aceras` | Mapatones de aceras/andenes, bordillos y cruces | Estilo de bordillos por tipo, reglas de aceras, bordillos y cruces, utilsplugin2, continuosDownload (descarga continua al recorrer la zona, tecla `Z`), capas de AC3 y 7 filtros listos |
+| `rios` | Mapeo de ríos y quebradas | Estilo de ríos por tipo (río, quebrada, canal, zanja; intermitentes punteados; alcantarillas), reglas de ríos (cauce cerrado, área con waterway, intermittent, nombre «Quebrada» como river y «Río» como stream, abreviados, mayúsculas, alcantarillas, source), FastDraw (dibujo a mano alzada), continuosDownload (descarga automática de datos al moverse, tecla `Z`), utilsplugin2, en el menú Imágenes las capas del IGAC (Ríos y quebradas, Drenaje sencillo 2016 y 2022, Drenaje doble 2022) y el filtro `waterway=*` |
 | `desastres` | Respuesta a desastres: validar edificios dañados o destruidos | Estilo de validación de daños (hoy, el del terremoto del Palmar), utilsplugin2, buildings_tools, capas de AC3 y 4 filtros listos |
+| `notas` | Resolver notas de OSM | notesolver (cerrar notas al subir), continuosDownload (tecla `Z`), FastDraw, damn, utilsplugin2, reverter, todo, Mapillary, panoramax (fotos de calle), imagery_offset_db; el estilo normal de JOSM y las reglas internas y de Colombia. El panel de notas ya viene en JOSM (**Ventanas > Notas**) y en Imágenes están las capas «AC3 · Open OSM Notes layer» y «AC3 · Closed OSM Notes layer» |
 
 **Todos los perfiles traen además:**
 - Modo experto activado, los IDs de los objetos visibles y la subida en un solo envío (`singlerequest`).
-- El estilo normal de JOSM activo, junto con el de AC3 (el de AC3 va encima).
+- El estilo normal de JOSM activo, junto con el de AC3 (el de AC3 va encima; `notas` no trae estilo ni reglas propias).
 - Las reglas internas del validador de JOSM, las **reglas de Colombia** ([OSM-Colombia/ColombianJosmValidator](https://github.com/OSM-Colombia/ColombianJosmValidator)) y las de AC3 del perfil.
 - Las capas de JOSM de siempre y las de AC3 ([ac3colombia/capas-josm](https://github.com/ac3colombia/capas-josm)) en el menú Imágenes.
+- Los **preajustes de AC3** (menú Preajustes > AC3) y un botón con el logo de AC3 al final de la barra de herramientas (ver «Preajustes de AC3»).
 
 ## Cómo se usa
 
@@ -24,7 +26,7 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
    - Linux o Mac: `curl -fLO https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.sh && chmod +x josm-perfil.sh`
    - Windows (cmd): `curl -fLO https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.bat`
 3. Ábrelo:
-   - `./josm-perfil.sh indoor` (o `aceras`, `rios`, `desastres`). En Windows, `josm-perfil.bat indoor`.
+   - `./josm-perfil.sh indoor` (o `aceras`, `rios`, `desastres`, `notas`). En Windows, `josm-perfil.bat indoor`.
    - Sin nada (`./josm-perfil.sh`), pregunta qué abrir.
    - `./josm-perfil.sh normal` abre **tu JOSM de siempre** (tus preferencias de siempre), sin perfil de AC3, pero con las opciones de Java correctas y sin OpenWebStart. Sirve para quien solo quiere que JOSM arranque sin pelear con Java.
 
@@ -46,6 +48,7 @@ El `config.xml` usa `operation="replace"` y no `append`. Motivo: con `append`, J
 
 - `perfiles/<perfil>/config.xml`: lo que se agrega a JOSM en cada perfil.
 - `estilos/`: estilos MapCSS de AC3.
+- `presets/ac3_presets.xml`: preajustes de AC3; `presets/iconos/`: el símbolo de AC3 del botón.
 - `validaciones/`: reglas del validador de AC3.
 - Las capas vienen de [ac3colombia/capas-josm](https://github.com/ac3colombia/capas-josm).
 
@@ -55,9 +58,35 @@ Preguntas: contacto@ac3.org.co
 
 - Activa las capas del IGAC en el menú **Imágenes** (salen arriba con el prefijo «AC3 ·»). Son superposiciones: ponlas sobre una ortofoto o imagen satelital.
 - **FastDraw**: escoge su herramienta en la barra de la izquierda (o su atajo de teclado) y arrastra siguiendo el río; `Enter` termina. La simplificación de la línea se ajusta en sus preferencias.
-- **continuosDownload**: baja los datos de OSM solo al moverte; se enciende y apaga con su opción «Descarga continua / Download continuously» [!] (verificar dónde la pone tu versión de JOSM). No lo uses a zoom muy alejado.
+- **continuosDownload**: baja los datos de OSM solo al moverte; se enciende y apaga con la tecla `Z` (ver «Descarga continua con la tecla Z»). No lo uses a zoom muy alejado.
 - **Sentido del agua:** la línea se dibuja de arriba (nacimiento) hacia abajo (desembocadura). Para ver las flechas: Preferencias > Vista > dibujar la dirección de las vías.
 - Las capas del IGAC sirven de guía: verifica con la imagen antes de trazar, y la licencia de algunas capas está por verificar [!].
+
+## Preajustes de AC3
+
+`presets/ac3_presets.xml` es un archivo de preajustes de JOSM (*tagging presets*). Los 5 perfiles lo cargan en `taggingpreset.entries`, junto con los preajustes internos de JOSM (`resource://data/defaultpresets.xml`). Sale en el menú **Preajustes > AC3** y como botón con el símbolo de AC3 al final de la barra de herramientas (en la lista `toolbar` es `tagginggroup_AC3`, el nombre que JOSM da a un grupo de preajustes; la lista trae completa la barra por defecto de JOSM 19700 y el botón al final). Al hacer clic se abre el menú del grupo:
+
+| Grupo | Preajustes y etiquetas |
+|---|---|
+| Interiores | Cuarto o espacio (`indoor=room` + `level` + `name` + `ref` + `room=*`) · Pasillo de ruteo (`highway=corridor` + `level`) · Puerta (`door=*` + `level`) · Escalera (`highway=steps` + `level`, `repeat_on` opcional) |
+| Emergencia | Salida de emergencia (`entrance=emergency`) · Punto de encuentro (`emergency=assembly_point` + `name` + `source=survey`) · Extintor (`emergency=fire_extinguisher` + `level`) · Pulsador de alarma (`emergency=fire_alarm_box` + `level`, sin `indoor=yes`) · Camilla (`emergency=stretcher`) · DEA (`emergency=defibrillator` + `indoor=yes` + `level`) · Ruta de evacuación en interiores (relación `type=route` + `route=evacuation` + `evacuation_route=fire;earthquake` + `indoor=yes` + `level` + `name`; esquema en borrador: [User:Angoca/Indoor_evacuation_routes](https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes)) |
+| Aceras | Acera o andén (`highway=footway` + `footway=sidewalk` + `surface`, `width` opcional) · Cruce peatonal (`highway=footway` + `footway=crossing` + `crossing=*`) · Bordillo (`barrier=kerb` + `kerb=raised/lowered/flush`) |
+| Desastres | Daño por terremoto (`damage:type=earthquake`, `damage:date`, `damage:event`, `damage:event:wikidata`), con los valores del Palmar por defecto. Usan `use_last_as_default="force"`: también se llenan en edificios que ya tienen etiquetas, y JOSM recuerda el último valor usado (para otro evento se cambian una vez) |
+
+Cada etiqueta se revisó en la wiki de OSM y en taginfo (30-dic-2026). `emergency=stretcher` tiene página en la wiki pero casi no se usa (4 veces en taginfo). El archivo se valida con el lector de JOSM 19700 (`TaggingPresetReader.readAll` con validación contra el esquema). Si cambias la barra de herramientas a mano, vuelve a la de AC3 cuando el perfil se actualice.
+
+## Descarga continua con la tecla Z
+
+En `aceras`, `rios` y `notas` la tecla `Z` (sola) enciende y apaga el plugin continuosDownload. `Ctrl+Z` sigue siendo deshacer. Se revisó que ni el núcleo de JOSM 19700 ni los plugins de esos perfiles usan la `Z` sola (en buildings_tools es `Alt+Z`; en utilsplugin2, `Mayús+Z`, `Alt+Mayús+Z` y `Ctrl+Mayús+Z`). El perfil la guarda como lo hace JOSM con un atajo cambiado por el usuario:
+
+```xml
+<list key="shortcut.entry.continuosdownload:activate">
+  <!-- longText, requestedKey, requestedGroup, assignedKey (90 = Z), assignedModifier (0 = sin modificador), assignedDefault, assignedUser -->
+  ...
+</list>
+```
+
+`requestedKey` se deja en 65535 (lo que pide el plugin: sin tecla), así «Restablecer» en Preferencias > Atajos de teclado lo deja sin tecla. Se cambia allí mismo (busca «continuous download»).
 
 ## Filtros
 

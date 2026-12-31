@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Perfil «notas» de AC3: resolver notas de OSM. Se carga la primera vez que se abre el perfil (carpeta nueva). -->
+<!-- operation=replace: con append, JOSM omite las listas que aún no existen en un perfil nuevo
+     (aviso «default value is unknown ... skipped»). Por eso cada lista trae completo lo que JOSM
+     tendría por defecto (estilo y reglas internas, sitio de imágenes de JOSM) más lo de AC3. -->
+<config>
+  <preferences operation="replace">
+    <!-- Comunes a todos los perfiles: modo experto, IDs visibles, subida en un solo envío. -->
+    <tag key="expert" value="true"/>
+    <tag key="osm-primitives.showid" value="true"/>
+    <tag key="osm-server.upload-strategy" value="singlerequest"/>
+    <!-- Actualizar plugins sin preguntar (tras actualizar JOSM y cada cierto tiempo). Claves de PluginHandler, JOSM 19700. -->
+    <tag key="pluginmanager.version-based-update.policy" value="always"/>
+    <tag key="pluginmanager.time-based-update.policy" value="always"/>
+    <list key="plugins">
+      <entry value="notesolver"/>
+      <entry value="continuosDownload"/>
+      <entry value="FastDraw"/>
+      <entry value="damn"/>
+      <entry value="utilsplugin2"/>
+      <entry value="reverter"/>
+      <entry value="todo"/>
+      <entry value="Mapillary"/>
+      <entry value="panoramax"/>
+      <entry value="imagery_offset_db"/>
+    </list>
+    <list key="imagery.layers.sites">
+      <entry value="https://josm.openstreetmap.de/maps%&lt;?ids=&gt;"/>
+      <entry value="https://raw.githubusercontent.com/ac3colombia/capas-josm/main/capas_ac3.xml"/>
+    </list>
+    <!-- Preajustes: los internos de JOSM y los de AC3 (menú Preajustes > AC3). Clave de PresetPrefHelper, JOSM 19700. -->
+    <maps key="taggingpreset.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Preajuste interno"/>
+        <tag key="url" value="resource://data/defaultpresets.xml"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · preajustes"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/presets/ac3_presets.xml"/>
+      </map>
+    </maps>
+    <!-- Barra de herramientas: la de JOSM 19700 (deftoolbar de ToolbarPreferences) y al final el botón «AC3» (grupo de preajustes). -->
+    <list key="toolbar">
+      <entry value="open"/>
+      <entry value="save"/>
+      <entry value="download"/>
+      <entry value="upload"/>
+      <entry value="|"/>
+      <entry value="undo"/>
+      <entry value="redo"/>
+      <entry value="|"/>
+      <entry value="dialogs/search"/>
+      <entry value="preference"/>
+      <entry value="|"/>
+      <entry value="splitway"/>
+      <entry value="combineway"/>
+      <entry value="wayflip"/>
+      <entry value="|"/>
+      <entry value="imagery-offset"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Highways/Streets"/>
+      <entry value="tagginggroup_Highways/Ways"/>
+      <entry value="tagginggroup_Highways/Waypoints"/>
+      <entry value="tagginggroup_Highways/Barriers"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Transport/Car"/>
+      <entry value="tagginggroup_Transport/Public Transport"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Facilities/Tourism"/>
+      <entry value="tagginggroup_Facilities/Food+Drinks"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Man Made/Historic Places"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Man Made/Man Made"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_AC3"/>
+    </list>
+    <!-- Tecla Z (sola) para encender y apagar la descarga continua (plugin continuosDownload).
+         Formato de Shortcut(String) de JOSM 19700: longText, requestedKey, requestedGroup, assignedKey (90 = Z),
+         assignedModifier (0 = sin Ctrl/Alt/Mayús), assignedDefault, assignedUser. -->
+    <list key="shortcut.entry.continuosdownload:activate">
+      <entry value="Toggle the continuous download on/off"/>
+      <entry value="65535"/>
+      <entry value="5000"/>
+      <entry value="90"/>
+      <entry value="0"/>
+      <entry value="false"/>
+      <entry value="true"/>
+    </list>
+    <!-- El estilo normal de JOSM (este perfil no trae estilo de AC3). -->
+    <maps key="mappaint.style.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valor predeterminado de JOSM (MapCSS)"/>
+        <tag key="ptoken" value="standard"/>
+        <tag key="url" value="resource://styles/standard/elemstyles.mapcss"/>
+      </map>
+    </maps>
+    <list key="mappaint.style.known-defaults">
+      <entry value="resource://styles/standard/elemstyles.mapcss"/>
+    </list>
+    <!-- Reglas del validador: las internas de JOSM y las de Colombia. -->
+    <maps key="validator.org.openstreetmap.josm.data.validation.tests.MapCSSTagChecker.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Direcciones"/>
+        <tag key="url" value="resource://data/validator/addresses.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Combinaciones de etiquetas"/>
+        <tag key="url" value="resource://data/validator/combinations.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Características en desuso"/>
+        <tag key="url" value="resource://data/validator/deprecated.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Geometría"/>
+        <tag key="url" value="resource://data/validator/geometry.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Viales"/>
+        <tag key="url" value="resource://data/validator/highway.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valores múltiples"/>
+        <tag key="url" value="resource://data/validator/multiple.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valores numéricos"/>
+        <tag key="url" value="resource://data/validator/numeric.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Religión"/>
+        <tag key="url" value="resource://data/validator/religion.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Relaciones"/>
+        <tag key="url" value="resource://data/validator/relation.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Territorios"/>
+        <tag key="url" value="resource://data/validator/territories.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Etiquetas innecesarias"/>
+        <tag key="url" value="resource://data/validator/unnecessary.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Wikipedia"/>
+        <tag key="url" value="resource://data/validator/wikipedia.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Colombia specific rules"/>
+        <tag key="url" value="https://raw.githubusercontent.com/OSM-Colombia/ColombianJosmValidator/main/Rules_Colombian-specific.validator.mapcss"/>
+      </map>
+    </maps>
+  </preferences>
+</config>
