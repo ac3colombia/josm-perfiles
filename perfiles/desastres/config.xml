@@ -7,6 +7,8 @@
   <preferences operation="replace">
     <!-- Comunes a todos los perfiles: modo experto, IDs visibles, subida en un solo envío. -->
     <tag key="expert" value="true"/>
+    <!-- Área inicial de «Descargar datos»: Colombia continental (minlat;minlon;maxlat;maxlon). -->
+    <tag key="osm-download.bounds" value="-4.23;-79.02;12.46;-66.85"/>
     <tag key="osm-primitives.showid" value="true"/>
     <tag key="osm-server.upload-strategy" value="singlerequest"/>
     <!-- Actualizar plugins sin preguntar (tras actualizar JOSM y cada cierto tiempo). Claves de PluginHandler, JOSM 19700. -->
