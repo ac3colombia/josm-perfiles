@@ -10,6 +10,20 @@
 #   Si no hay Java 17 o más nuevo, ofrece bajar uno portátil a ~/.josm-perfiles/java.
 #   Para usar un java concreto: AC3_JAVA=/ruta/a/bin/java ./josm-perfil.sh indoor
 set -e
+# --- El script se actualiza solo --------------------------------------------------------
+# Si en GitHub hay una versión distinta de este archivo, la baja, se reemplaza y vuelve a arrancar
+# (así aparecen los perfiles nuevos del menú). AC3_NO_ACTUALIZAR=1 lo evita.
+if [ -z "$AC3_NO_ACTUALIZAR" ] && [ -z "$AC3_YA_ACTUALIZADO" ] && [ -f "$0" ] && [ -w "$0" ]; then
+  NUEVO=$(mktemp 2>/dev/null || echo "/tmp/josm-perfil.$$")
+  URL_YO=https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.sh
+  if { curl -fsSL --max-time 15 -o "$NUEVO" "$URL_YO" 2>/dev/null || wget -qT 15 -O "$NUEVO" "$URL_YO" 2>/dev/null; } &&
+     head -1 "$NUEVO" | grep -q '^#!/bin/sh' && grep -q 'PERFILES=' "$NUEVO" && ! cmp -s "$NUEVO" "$0"; then
+    cat "$NUEVO" > "$0"; rm -f "$NUEVO"
+    echo "Actualicé josm-perfil.sh con la versión nueva de GitHub."
+    AC3_YA_ACTUALIZADO=1 exec sh "$0" "$@"
+  fi
+  rm -f "$NUEVO"
+fi
 PERFILES="indoor aceras rios desastres notas evacuacion"
 P="$1"
 if [ -z "$P" ]; then
