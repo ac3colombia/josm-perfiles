@@ -17,6 +17,12 @@
       <entry value="utilsplugin2"/>
       <entry value="urbaneye3d"/>
       <entry value="buildings_tools"/>
+      <entry value="apache-commons"/>
+      <entry value="jaxb"/>
+      <entry value="jts"/>
+      <entry value="ejml"/>
+      <entry value="jackson"/>
+      <entry value="geotools"/>
       <entry value="opendata"/>
     </list>
     <list key="imagery.layers.sites">
