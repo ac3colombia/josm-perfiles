@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfiles de JOSM de AC3 · JOSM listo para mapear</title>
+<meta name="description" content="Un script que abre JOSM listo para mapear, sin pelear con Java ni OpenWebStart, con perfiles de AC3 para interiores, aceras, ríos y desastres.">
+<link rel="icon" type="image/png" sizes="32x32" href="marca/AC3_favicon_32px.png">
+<link rel="apple-touch-icon" href="marca/AC3_favicon_180px.png">
+<meta property="og:title" content="Perfiles de JOSM de AC3">
+<meta property="og:description" content="JOSM listo para mapear, sin pelear con Java ni OpenWebStart.">
+<meta property="og:image" content="https://ac3colombia.github.io/josm-perfiles/marca/AC3_favicon_180px.png">
+<style>
+@font-face{font-family:'Poppins';font-weight:400;font-style:normal;font-display:swap;src:url(fuentes/poppins-400.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:600;font-style:normal;font-display:swap;src:url(fuentes/poppins-600.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:700;font-style:normal;font-display:swap;src:url(fuentes/poppins-700.woff2) format('woff2')}
+:root{
+  --azul:#001487; --coral:#FF6B5D; --noche:#000B45; --niebla:#EEF1FA;
+  --gris:#636B8F; --linea:#D9DDEB; --tinte:#C9D0F2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--noche);background:#fff;line-height:1.6;font-size:16px;padding-bottom:84px}
+a{color:var(--azul)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.envoltura{max-width:1080px;margin:0 auto;padding:0 20px}
+.saltar{position:absolute;left:-9999px}
+.saltar:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:10}
+/* Cabecera */
+header.portada{background:var(--azul);color:#fff;padding:22px 0 56px}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.barra img{height:44px;width:auto;display:block}
+.barra nav a{color:#fff;text-decoration:none;font-size:14px;margin-left:18px;opacity:.92}
+.barra nav a:hover{text-decoration:underline;opacity:1}
+.portada h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:48px 0 14px;font-weight:700;max-width:760px}
+.portada h1 span{display:block;color:var(--tinte);font-weight:600;font-size:.62em;margin-top:8px}
+.portada p.lema{font-size:18px;max-width:700px;color:#fff;margin:0 0 28px}
+.botones{display:flex;flex-wrap:wrap;gap:12px}
+.boton{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none;font-size:16px;border:2px solid #fff;color:#fff;background:transparent;cursor:pointer;font-family:inherit}
+.boton svg{width:20px;height:20px;flex:none}
+.boton.principal{background:var(--coral);border-color:var(--coral);color:var(--noche)}
+.boton:hover{filter:brightness(1.08)}
+.nota-boton{font-size:13px;color:var(--tinte);margin:12px 0 0}
+/* Secciones */
+section{padding:56px 0}
+section.niebla{background:var(--niebla)}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.2;margin:0 0 8px;color:var(--azul)}
+.sub{color:var(--gris);margin:0 0 28px;max-width:720px}
+.rejilla{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:22px}
+section.niebla .tarjeta{border-color:#fff}
+.tarjeta h3{margin:0 0 6px;font-size:19px;color:var(--azul);display:flex;align-items:center;gap:12px}
+.tarjeta h3 img{width:40px;height:40px;flex:none}
+.tarjeta p{margin:0 0 10px}
+.tarjeta ul{margin:0;padding-left:20px}
+.tarjeta li{margin:3px 0}
+.para{color:var(--gris);font-size:14px;margin:0 0 12px}
+code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:.92em}
+p code,li code,td code{background:var(--niebla);padding:1px 6px;border-radius:5px;word-break:break-word}
+section.niebla p code,section.niebla li code{background:#fff}
+/* Comandos */
+.sistema{margin-bottom:14px}
+.sistema h3{font-size:16px;margin:16px 0 6px;color:var(--noche)}
+.comando{display:flex;align-items:stretch;background:var(--noche);border-radius:10px;overflow:hidden}
+.comando pre{margin:0;padding:14px 16px;color:#fff;flex:1;min-width:0;white-space:pre-wrap;word-break:break-all;line-height:1.5}
+.copiar{flex:none;border:0;background:var(--azul);color:#fff;font-family:inherit;font-weight:600;font-size:14px;padding:0 16px;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:96px;justify-content:center}
+.copiar svg{width:16px;height:16px}
+.copiar:hover{background:#0a22b8}
+.copiar.listo{background:var(--coral);color:var(--noche)}
+/* Lista de lo que hace */
+.hace{list-style:none;padding:0;margin:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.hace li{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:14px;padding:18px}
+.hace img{width:44px;height:44px;flex:none}
+.hace strong{display:block;color:var(--azul)}
+/* Perfiles */
+.perfil .etiqueta{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--niebla);color:var(--azul);padding:2px 10px;border-radius:999px;margin-bottom:10px}
+.perfil dl{margin:0}
+.perfil dt{font-weight:600;font-size:14px;color:var(--gris);margin-top:10px}
+.perfil dd{margin:2px 0 0}
+.comun{margin-top:22px}
+/* Preguntas */
+details{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;color:var(--azul);padding:14px 0;list-style-position:outside}
+details[open] summary{border-bottom:1px solid var(--linea);margin-bottom:10px}
+details > *:last-child{margin-bottom:16px}
+.aviso{border-left:4px solid var(--coral);background:#fff;padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0 0}
+/* Pie */
+footer{background:var(--noche);color:var(--tinte);padding:36px 0 40px;font-size:14px}
+footer a{color:#fff}
+footer .pie{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+footer img{height:36px;width:auto}
+footer p{margin:6px 0}
+@media (max-width:640px){
+  .barra nav{width:100%}
+  .barra nav a{margin:0 16px 0 0}
+  .portada h1{margin-top:28px}
+  .boton{width:100%;justify-content:center}
+  .comando pre{padding:12px;font-size:13px}
+  .copiar{min-width:84px;padding:0 10px;flex-direction:column;gap:2px}
+  .rejilla,.hace{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="portada">
+  <div class="envoltura">
+    <div class="barra">
+      <a href="https://www.ac3.org.co/"><img src="marca/AC3_logo-horizontal_negativo.svg" alt="AC3, Asociación de Cartografía Colaborativa de Colombia" width="127" height="44"></a>
+      <nav aria-label="Secciones">
+        <a href="#descargar">Descargar</a>
+        <a href="#perfiles">Perfiles</a>
+        <a href="#java">Java</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+    </div>
+    <h1>JOSM listo para mapear <span>sin pelear con Java ni con OpenWebStart</span></h1>
+    <p class="lema">Un solo script abre <a href="https://josm.openstreetmap.de/" style="color:#fff">JOSM</a>, el editor de OpenStreetMap, con las opciones de Java correctas, la versión probada al día y, si quieres, un perfil de AC3 con plugins, estilos, reglas del validador, filtros y capas para cada tipo de mapeo.</p>
+    <div class="botones">
+      <a class="boton principal" data-bajar="josm-perfil.sh" href="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.sh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Linux y Mac (.sh)</a>
+      <a class="boton principal" data-bajar="josm-perfil.bat" href="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.bat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Windows (.bat)</a>
+      <a class="boton" href="#descargar">Con un comando</a>
+    </div>
+    <p class="nota-boton">Si el navegador muestra el texto del script en vez de bajarlo: clic derecho en el botón → «Guardar enlace como…».</p>
+  </div>
+</header>
+
+<main id="contenido">
+
+<section id="descargar">
+  <div class="envoltura">
+    <h2>Bájalo y ábrelo con un comando</h2>
+    <p class="sub">Copia el comando de tu sistema y pégalo en una terminal. Baja solo el script (no hace falta el repositorio entero) y lo abre. Sin nada más, te pregunta qué perfil quieres; también puedes escribirlo al final: <code>indoor</code>, <code>aceras</code>, <code>rios</code>, <code>desastres</code> o <code>normal</code>.</p>
+
+    <div class="sistema">
+      <h3>Linux y Mac · con curl</h3>
+      <div class="comando"><pre id="c1">curl -fLO https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.sh &amp;&amp; chmod +x josm-perfil.sh &amp;&amp; ./josm-perfil.sh</pre><button class="copiar" type="button" data-copiar="c1" aria-label="Copiar el comando de Linux y Mac con curl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span>Copiar</span></button></div>
+    </div>
+    <div class="sistema">
+      <h3>Linux · con wget (el Mac no lo trae; usa curl)</h3>
+      <div class="comando"><pre id="c2">wget -O josm-perfil.sh https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.sh &amp;&amp; chmod +x josm-perfil.sh &amp;&amp; ./josm-perfil.sh</pre><button class="copiar" type="button" data-copiar="c2" aria-label="Copiar el comando de Linux con wget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span>Copiar</span></button></div>
+    </div>
+    <div class="sistema">
+      <h3>Windows · Símbolo del sistema (cmd)</h3>
+      <div class="comando"><pre id="c3">curl -fLO https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.bat &amp;&amp; josm-perfil.bat</pre><button class="copiar" type="button" data-copiar="c3" aria-label="Copiar el comando de Windows cmd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span>Copiar</span></button></div>
+    </div>
+    <div class="sistema">
+      <h3>Windows · PowerShell</h3>
+      <div class="comando"><pre id="c4">Invoke-WebRequest https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.bat -OutFile josm-perfil.bat; .\josm-perfil.bat</pre><button class="copiar" type="button" data-copiar="c4" aria-label="Copiar el comando de Windows PowerShell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span>Copiar</span></button></div>
+    </div>
+    <p class="para">Las veces siguientes basta con <code>./josm-perfil.sh indoor</code> (o <code>josm-perfil.bat indoor</code> en Windows) desde la misma carpeta. Si lo bajaste con el botón: en Linux y Mac ábrelo con <code>sh josm-perfil.sh</code>; en Windows, doble clic al <code>.bat</code>.</p>
+  </div>
+</section>
+
+<section class="niebla" id="que-hace">
+  <div class="envoltura">
+    <h2>Qué hace el script</h2>
+    <p class="sub">Todo lo que normalmente hace que JOSM no arranque, resuelto antes de abrirlo.</p>
+    <ul class="hace">
+      <li><img src="marca/iconos/AC3_icono_orientacion_azul.svg" alt=""><div><strong>Sin OpenWebStart ni josm.jnlp</strong>Abre JOSM directo con Java y le pone las opciones que necesita con Java 17 o más nuevo.</div></li>
+      <li><img src="marca/iconos/AC3_icono_mapeo-movil_azul.svg" alt=""><div><strong>Java, si no lo tienes</strong>Si falta Java o es viejo, te ofrece bajar un Java 21 portátil, sin instalar nada y sin permisos de administrador.</div></li>
+      <li><img src="marca/iconos/AC3_icono_datos-abiertos_azul.svg" alt=""><div><strong>JOSM probado y al día</strong>Baja <code>josm-tested.jar</code> si no lo tienes y lo actualiza cuando sale una versión probada nueva.</div></li>
+      <li><img src="marca/iconos/AC3_icono_capas_azul.svg" alt=""><div><strong>Un perfil por tarea</strong>Cada perfil vive en su carpeta (<code>~/.josm-perfiles/&lt;perfil&gt;</code>) y no toca tu JOSM de siempre.</div></li>
+      <li><img src="marca/iconos/AC3_icono_datos_azul.svg" alt=""><div><strong>Se actualiza solo</strong>Si el perfil cambió en GitHub, lo vuelve a cargar al abrir; conserva tu sesión de OSM, el historial y las ventanas.</div></li>
+      <li><img src="marca/iconos/AC3_icono_edicion_azul.svg" alt=""><div><strong>Plugins listos</strong>Baja los plugins del perfil con sus dependencias, y JOSM los actualiza sin preguntar.</div></li>
+      <li><img src="marca/iconos/AC3_icono_comunidad_azul.svg" alt=""><div><strong>Modo normal</strong>Tu JOSM de siempre, con tus preferencias, solo que arranca sin fallar por Java.</div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="perfiles">
+  <div class="envoltura">
+    <h2>Los perfiles</h2>
+    <p class="sub">Escoge el que corresponde a lo que vas a mapear. Todos se abren con el mismo script.</p>
+    <div class="rejilla">
+      <article class="tarjeta perfil">
+        <h3><img src="marca/iconos/AC3_icono_capas_azul.svg" alt="">Interiores</h3>
+        <span class="etiqueta">indoor</span>
+        <p>Edificios por dentro, piso por piso (por ejemplo, los de la UNAL para el SotM 2027).</p>
+        <dl>
+          <dt>Plugins</dt><dd>PicLayer (planos), utilsplugin2, urbaneye3d (edificios en 3D), buildings_tools, opendata (CSV, shapefile…)</dd>
+          <dt>Estilo y reglas</dt><dd>Estilo de interiores por piso; reglas de interiores y de ruteo indoor</dd>
+          <dt>Filtros</dt><dd>9 listos: <code>indoor=room</code>, <code>indoor=*</code>, <code>repeat_on</code>, pasillos, <code>building:part</code>, ventanas…</dd>
+        </dl>
+      </article>
+      <article class="tarjeta perfil">
+        <h3><img src="marca/iconos/AC3_icono_ruta_azul.svg" alt="">Aceras y andenes</h3>
+        <span class="etiqueta">aceras</span>
+        <p>Mapatones de aceras o andenes, bordillos y cruces.</p>
+        <dl>
+          <dt>Plugins</dt><dd>utilsplugin2</dd>
+          <dt>Estilo y reglas</dt><dd>Bordillos coloreados por tipo; reglas de aceras, bordillos y cruces</dd>
+          <dt>Filtros</dt><dd>7 listos: <code>barrier=kerb</code>, <code>sidewalk=*</code>, cruces, aceras, vías principales…</dd>
+        </dl>
+      </article>
+      <article class="tarjeta perfil">
+        <h3><img src="marca/iconos/AC3_icono_imagen-aerea_azul.svg" alt="">Ríos y quebradas</h3>
+        <span class="etiqueta">rios</span>
+        <p>Ríos, quebradas, canales y zanjas, con su sentido de flujo.</p>
+        <dl>
+          <dt>Plugins</dt><dd>FastDraw (dibujo a mano alzada), continuosDownload (baja datos al moverte), utilsplugin2</dd>
+          <dt>Estilo y reglas</dt><dd>Estilo por tipo (intermitentes punteados, alcantarillas); reglas de cauces, nombres y <code>intermittent</code></dd>
+          <dt>Capas</dt><dd>Del IGAC: ríos y quebradas, drenaje sencillo 2016 y 2022, drenaje doble 2022</dd>
+          <dt>Filtros</dt><dd><code>waterway=*</code></dd>
+        </dl>
+      </article>
+      <article class="tarjeta perfil">
+        <h3><img src="marca/iconos/AC3_icono_ubicacion_azul.svg" alt="">Desastres</h3>
+        <span class="etiqueta">desastres</span>
+        <p>Validar edificios dañados o destruidos tras un evento.</p>
+        <dl>
+          <dt>Plugins</dt><dd>utilsplugin2, buildings_tools</dd>
+          <dt>Estilo</dt><dd>Validación de daños (hoy, el del terremoto del Palmar): verde, azul, rojo y magenta según las etiquetas</dd>
+          <dt>Filtros</dt><dd>4 listos: <code>damage:type=*</code>, edificios, destruidos y la fecha del evento</dd>
+        </dl>
+      </article>
+      <article class="tarjeta perfil">
+        <h3><img src="marca/iconos/AC3_icono_edicion_azul.svg" alt="">Normal</h3>
+        <span class="etiqueta">normal</span>
+        <p>Tu JOSM de siempre, con tus preferencias y plugins, sin nada de AC3.</p>
+        <dl>
+          <dt>Para quién</dt><dd>Quien solo quiere que JOSM arranque sin pelear con Java ni OpenWebStart</dd>
+          <dt>Qué cambia</dt><dd>Nada de tu configuración: solo Java, las opciones de arranque y la versión de JOSM</dd>
+        </dl>
+      </article>
+    </div>
+    <div class="tarjeta comun">
+      <h3>Todos los perfiles de AC3 traen además</h3>
+      <ul>
+        <li>Modo experto, los IDs de los objetos visibles y la subida en un solo envío.</li>
+        <li>El estilo normal de JOSM activo, con el de AC3 encima.</li>
+        <li>Las reglas internas del validador, las <a href="https://github.com/OSM-Colombia/ColombianJosmValidator">reglas de Colombia</a> y las de AC3 del perfil.</li>
+        <li>Las capas de JOSM y las de AC3 (<a href="https://github.com/ac3colombia/capas-josm">capas-josm</a>) en el menú Imágenes.</li>
+        <li>Actualización de plugins sin preguntar.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="niebla" id="java">
+  <div class="envoltura">
+    <h2>Java</h2>
+    <p class="sub">JOSM necesita Java 17 o más nuevo. El script lo revisa antes de abrir.</p>
+    <div class="rejilla">
+      <div class="tarjeta">
+        <h3>Si no tienes Java (o es viejo)</h3>
+        <p>El script te pregunta si baja un <strong>Java 21 portátil</strong> (Temurin, de <a href="https://adoptium.net">Adoptium</a>) a <code>~/.josm-perfiles/java</code> (en Windows, <code>%USERPROFILE%\.josm-perfiles\java</code>). Son unos 50 MB, revisa su suma de verificación (sha256) y no instala nada en el sistema. Las veces siguientes lo usa sin preguntar.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>Si prefieres instalarlo tú</h3>
+        <ul>
+          <li>Ubuntu o Debian: <code>sudo apt install openjdk-21-jre</code></li>
+          <li>Fedora: <code>sudo dnf install java-21-openjdk</code></li>
+          <li>Mac: <code>brew install --cask temurin@21</code></li>
+          <li>Windows: <code>winget install EclipseAdoptium.Temurin.21.JRE</code></li>
+          <li>O desde <a href="https://adoptium.net">adoptium.net</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="envoltura">
+    <h2>Preguntas frecuentes</h2>
+    <details>
+      <summary>¿Cómo actualizo?</summary>
+      <p>No tienes que hacer nada: cada vez que abres un perfil, el script revisa si cambió en GitHub y si hay una versión probada nueva de JOSM, y actualiza lo que haga falta. Los plugins también se actualizan solos, sin el aviso «¿Deseas actualizar los complementos ahora?». Para tener la última versión del script mismo, vuelve a correr el comando de descarga.</p>
+    </details>
+    <details>
+      <summary>¿Cómo empiezo de cero con un perfil?</summary>
+      <p>Borra su carpeta y ábrelo de nuevo: <code>rm -rf ~/.josm-perfiles/indoor</code> (en Windows, <code>rmdir /s /q "%USERPROFILE%\.josm-perfiles\indoor"</code>). Cambia <code>indoor</code> por el perfil que sea.</p>
+    </details>
+    <details>
+      <summary>¿Y si no quiero que actualice nada?</summary>
+      <p>Ábrelo con <code>AC3_NO_ACTUALIZAR=1 ./josm-perfil.sh indoor</code> (en Windows, primero <code>set AC3_NO_ACTUALIZAR=1</code>). Es para quien sabe lo que hace; lo normal es dejar que actualice.</p>
+    </details>
+    <details>
+      <summary>¿Por qué no usar OpenWebStart?</summary>
+      <p>OpenWebStart con Java 24 o más nuevo (por ejemplo Java 25) falla al abrir JOSM: depende del <em>Security Manager</em>, que Java quitó en la versión 24. El script no lo necesita: abre JOSM directamente con Java.</p>
+    </details>
+    <details>
+      <summary>¿Agregué un estilo o un filtro a un perfil y desapareció?</summary>
+      <p>Cuando el perfil cambia en GitHub, se reemplazan sus listas (plugins, estilos, reglas, capas y filtros). Lo personal conviene ponerlo en el perfil <code>normal</code>.</p>
+    </details>
+    <details>
+      <summary>Windows me dice «Windows protegió su PC»</summary>
+      <p>Pasa con los archivos bajados de internet. Si lo bajaste de esta página o del repositorio de AC3, haz clic en «Más información» y luego en «Ejecutar de todas formas».</p>
+    </details>
+    <p class="aviso">¿Algo no funcionó? Escríbenos a <a href="mailto:contacto@ac3.org.co">contacto@ac3.org.co</a> con lo que salió en la terminal.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="envoltura pie">
+    <div>
+      <img src="marca/AC3_logo-horizontal_negativo.svg" alt="AC3" width="104" height="36">
+      <p>© 2026 AC3 · Asociación de Cartografía Colaborativa de Colombia, capítulo de OpenStreetMap en Colombia.</p>
+      <p><a href="https://josm.openstreetmap.de/">JOSM</a> es software libre (GPL v2 o posterior) de sus autores; no es de AC3. Java Temurin es de Eclipse Adoptium. Tipografía Poppins (SIL OFL 1.1).</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/ac3colombia/josm-perfiles#readme">README y detalles técnicos</a></p>
+      <p><a href="https://github.com/ac3colombia/josm-perfiles">Código en GitHub</a></p>
+      <p><a href="https://github.com/ac3colombia/josm-perfiles/releases">Releases (copia de JOSM)</a></p>
+      <p><a href="https://www.ac3.org.co/">ac3.org.co</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Copiar comandos y bajar los scripts con su nombre (raw de GitHub permite leerlos desde otra página).
+document.querySelectorAll('[data-copiar]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.copiar).textContent, s = b.querySelector('span');
+    var listo = function () { s.textContent = 'Copiado'; b.classList.add('listo');
+      setTimeout(function () { s.textContent = 'Copiar'; b.classList.remove('listo'); }, 1800); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(listo); }
+    else { var r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copiar));
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); listo(); }
+  });
+});
+document.querySelectorAll('[data-bajar]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    if (!window.fetch || !window.URL) return;
+    e.preventDefault();
+    fetch(a.href).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      var u = URL.createObjectURL(b), x = document.createElement('a');
+      x.href = u; x.download = a.dataset.bajar; document.body.appendChild(x); x.click(); x.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    }).catch(function () { location.href = a.href; });
+  });
+});
+</script>
+<script src="https://ac3colombia.github.io/menu/ac3-menu.js" defer></script>
+</body>
+</html>
