@@ -1,0 +1,162 @@
+/* Reglas de AC3 para rutas de evacuación en interiores (relaciones route=evacuation).
+   v1, 31-dic-2026. Perfil «evacuacion» de ac3colombia/josm-perfiles.
+   Origen: revisión de las 25 rutas de los edificios 310 y 311 de la UNAL (FCE, Bogotá).
+   Esquema (borrador): https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes
+   Lo que MapCSS NO puede revisar (porque mira varios objetos a la vez):
+   - huecos entre vías consecutivas de la relación: se ven en el editor de relaciones
+     (columna de la derecha, la línea de conexión se corta) y con el botón «Ordenar»;
+   - nombres repetidos entre relaciones: revisar la lista del panel Relaciones. */
+
+meta {
+    title: "AC3 rutas de evacuación (interiores)";
+    version: "1.0_2026-12-31";
+    description: "Reglas de AC3 para relaciones route=evacuation dentro de edificios: salida, punto de encuentro, level, roles y ascensores.";
+    author: "AC3";
+}
+
+/* 1. Falta la salida (miembro con rol exit). */
+relation[type=route][route=evacuation][count_roles("exit")==0] {
+    throwWarning: "Ruta de evacuación sin salida: falta un nodo con rol exit";
+    -osmoseItemClassLevel: "9033/90331/2";
+    -osmoseDetail: tr("La ruta debe decir por qué puerta se sale del edificio. Esa puerta va en la relación con rol exit.");
+    -osmoseFix: tr("En el editor de relaciones, agregar el nodo de la puerta de salida (entrance=emergency, main o yes) y ponerle rol exit.");
+    -osmoseResource: "https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes";
+    assertMatch: "relation type=route route=evacuation";
+}
+
+/* 2. Falta el punto de encuentro (miembro con rol assembly_point). */
+relation[type=route][route=evacuation][count_roles("assembly_point")==0] {
+    throwWarning: "Ruta de evacuación sin punto de encuentro: falta un miembro con rol assembly_point";
+    -osmoseItemClassLevel: "9033/90332/2";
+    -osmoseDetail: tr("La ruta termina en el punto de encuentro (emergency=assembly_point). Debe estar en la relación con rol assembly_point.");
+    -osmoseFix: tr("Agregar el nodo o el área del punto de encuentro a la relación con rol assembly_point.");
+    -osmoseResource: "https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes";
+    assertMatch: "relation type=route route=evacuation";
+}
+
+/* 3. Más de una salida o más de un punto de encuentro en la misma ruta. */
+relation[type=route][route=evacuation][count_roles("exit")>1],
+relation[type=route][route=evacuation][count_roles("assembly_point")>1] {
+    throwWarning: "Ruta de evacuación con más de una salida o más de un punto de encuentro";
+    -osmoseItemClassLevel: "9033/90333/3";
+    -osmoseDetail: tr("Cada ruta va de un sitio a una sola salida y a un solo punto de encuentro. Si hay dos salidas, son dos rutas.");
+    -osmoseFix: tr("Dejar un solo miembro exit y uno assembly_point; para la otra salida, crear otra relación.");
+    -osmoseResource: "https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes";
+}
+
+/* 4. La relación no dice en qué piso empieza, o no tiene nombre o amenaza. */
+relation[type=route][route=evacuation][indoor=yes][!level] {
+    throwWarning: "Ruta de evacuación en interiores sin level";
+    -osmoseItemClassLevel: "9033/90334/3";
+    -osmoseDetail: tr("level dice en qué piso empieza la ruta (0 = piso 1). Sin él, los mapas por piso no saben dónde dibujarla.");
+    -osmoseFix: tr("Poner en la relación el level de la primera vía (el piso del salón donde empieza).");
+    -osmoseResource: "https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes";
+    assertMatch: "relation type=route route=evacuation indoor=yes";
+    assertNoMatch: "relation type=route route=evacuation indoor=yes level=0";
+}
+relation[type=route][route=evacuation][!name] {
+    throwWarning: "Ruta de evacuación sin name";
+    -osmoseItemClassLevel: "9033/90335/3";
+    -osmoseDetail: tr("Sin nombre no se distingue una ruta de otra en el panel de relaciones.");
+    -osmoseFix: tr("Poner un nombre que diga edificio, piso y desde dónde sale, por ejemplo «Ruta de evacuación 311 piso 3, desde 301-305».");
+    assertMatch: "relation type=route route=evacuation";
+    assertNoMatch: "relation type=route route=evacuation name=X";
+}
+relation[type=route][route=evacuation][!evacuation_route] {
+    throwOther: "Ruta de evacuación sin evacuation_route (fire, earthquake…)";
+    -osmoseItemClassLevel: "9033/90336/3";
+    -osmoseFix: tr("Poner evacuation_route=fire;earthquake (o la amenaza que diga el plan de la brigada).");
+}
+
+/* 5. El level de la relación no es el de su primera vía (el piso donde empieza). */
+relation[type=route][route=evacuation][level] >[index=1] way[level][tag("level") != parent_tag("level")] {
+    throwWarning: tr("El level de la ruta ({0}) no coincide con el de su primera vía ({1})", parent_tag("level"), tag("level"));
+    -osmoseItemClassLevel: "9033/90337/2";
+    -osmoseDetail: tr("La relación debe tener el level del piso donde empieza la ruta, que es el de su primera vía. Si la ruta es del piso 3 y la relación dice level=0, el mapa del piso 1 la muestra.");
+    -osmoseFix: tr("Cambiar el level de la relación al de la primera vía, o revisar que la primera vía sea la del salón donde empieza.");
+    -osmoseResource: "https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes";
+}
+
+/* 6. El nodo con rol exit no es una puerta de salida. */
+relation[type=route][route=evacuation] >[role=exit] node[!entrance][exit!~/^(emergency|yes)$/] {
+    throwWarning: "Nodo con rol exit sin entrance=*: no está marcado como puerta de salida";
+    -osmoseItemClassLevel: "9033/90338/2";
+    -osmoseDetail: tr("El nodo de la salida debe ser la puerta en el muro o contorno del edificio, con entrance=emergency, main o yes (o exit=emergency).");
+    -osmoseFix: tr("Agregar entrance=emergency (salida de emergencia), entrance=main (entrada principal) o entrance=yes al nodo; o cambiar el miembro por la puerta correcta.");
+    -osmoseResource: "https://wiki.openstreetmap.org/wiki/Key:entrance";
+}
+relation[type=route][route=evacuation] >[role=exit] node[entrance=service],
+relation[type=route][route=evacuation] >[role=exit] node[exit=no],
+relation[type=route][route=evacuation] >[role=exit] node[locked=yes],
+relation[type=route][route=evacuation] >[role=exit] node[access=~/^(no|private)$/] {
+    throwWarning: "La salida de la ruta es una puerta de servicio, con llave o sin acceso";
+    -osmoseItemClassLevel: "9033/90339/2";
+    -osmoseDetail: tr("Una salida de evacuación no debe ser una puerta con exit=no, locked=yes, access=no/private o entrance=service, salvo que la brigada lo diga.");
+    -osmoseFix: tr("Revisar la puerta en terreno; si sí es salida del plan, corregir sus etiquetas.");
+}
+relation[type=route][route=evacuation] >[role=exit] way,
+relation[type=route][route=evacuation] >[role=exit] relation {
+    throwWarning: "El rol exit debe ir en un nodo (la puerta), no en una vía o relación";
+    -osmoseItemClassLevel: "9033/90330/2";
+}
+
+/* 7. El miembro con rol assembly_point no es un punto de encuentro. */
+relation[type=route][route=evacuation] >[role=assembly_point] *[emergency!=assembly_point] {
+    throwWarning: "Miembro con rol assembly_point sin emergency=assembly_point";
+    -osmoseItemClassLevel: "9033/90341/2";
+    -osmoseFix: tr("Poner el punto de encuentro correcto (emergency=assembly_point) con rol assembly_point.");
+}
+
+/* 8. Punto de encuentro sin nombre. */
+node[emergency=assembly_point][!name],
+area[emergency=assembly_point][!name] {
+    throwWarning: "Punto de encuentro sin name";
+    -osmoseItemClassLevel: "9033/90342/3";
+    -osmoseDetail: tr("En el plano de evacuación y en el simulacro, el punto de encuentro se reconoce por su nombre (por ejemplo «Punto de encuentro oriental» o «Punto 3»).");
+    -osmoseFix: tr("Poner el nombre que usa la brigada o el que dice el letrero.");
+    -osmoseResource: "https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dassembly_point";
+    assertMatch: "node emergency=assembly_point";
+    assertNoMatch: "node emergency=assembly_point name=X";
+}
+
+/* 9. Ascensor dentro de una ruta de evacuación. */
+relation[type=route][route=evacuation] > way[highway=elevator],
+relation[type=route][route=evacuation] > node[highway=elevator] {
+    throwError: "Ascensor dentro de una ruta de evacuación: en una evacuación no se usan los ascensores";
+    -osmoseItemClassLevel: "9033/90343/1";
+    -osmoseFix: tr("Quitar el ascensor de la relación y llevar la ruta por la escalera.");
+}
+
+/* 10. Vía de la ruta dentro del edificio sin level.
+   (Las escaleras y andenes de afuera, entre la salida y el punto de encuentro, no llevan level.) */
+relation[type=route][route=evacuation][indoor=yes] > way[highway=corridor][!level],
+relation[type=route][route=evacuation][indoor=yes] > way[indoor=yes][!level] {
+    throwWarning: "Vía interior de la ruta de evacuación sin level";
+    -osmoseItemClassLevel: "9033/90344/3";
+    -osmoseFix: tr("Poner a la vía el level de su piso (0 = piso 1).");
+}
+
+/* 11. Rol de vía que no es vacío, forward ni backward. */
+relation[type=route][route=evacuation] >[role!=""][role!=forward][role!=backward] way {
+    throwWarning: "Rol no válido en una vía de la ruta de evacuación: debe ser vacío, forward o backward";
+    -osmoseFix: tr("En el editor de relaciones, dejar el rol vacío (o forward) si la vía va en el sentido de la ruta, o backward si va al revés.");
+    -osmoseItemClassLevel: "9033/90345/3";
+}
+
+/* 12. Roles forward y backward en la misma ruta (solo informativo).
+   Según el borrador de la wiki, forward y backward son válidos: dicen si la ruta va en el
+   sentido en que se dibujó la vía o al revés. Este aviso es solo para revisar que cada vía
+   tenga el sentido correcto (en el estilo, las flechas muestran hacia dónde va la ruta). */
+relation[type=route][route=evacuation][count_roles("forward")>0][count_roles("backward")>0] {
+    throwOther: "Ruta de evacuación con roles forward y backward mezclados: revisar que las flechas apunten a la salida";
+    -osmoseItemClassLevel: "9033/90346/3";
+}
+
+/* 13. Tablero de evacuación («usted está aquí») sin level. */
+node[information=board][board_type=evacuation_plan][!level] {
+    throwWarning: "Tablero de evacuación (board_type=evacuation_plan) sin level";
+    -osmoseItemClassLevel: "9033/90347/3";
+    -osmoseFix: tr("Poner el level del piso donde está el tablero.");
+    assertMatch: "node information=board board_type=evacuation_plan";
+    assertNoMatch: "node information=board board_type=evacuation_plan level=0";
+}

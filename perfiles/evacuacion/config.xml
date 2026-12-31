@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Perfil «evacuacion» de AC3: armar y revisar rutas de evacuación en interiores (relaciones route=evacuation)
+     sobre un edificio que ya está mapeado por dentro. Como el perfil «indoor», pero con un estilo de pocas
+     etiquetas que resalta rutas, salidas, escaleras, ascensores y puntos de encuentro, el validador de rutas
+     de evacuación, el panel Relation Toolbox (reltoolbox) y filtros por piso.
+     Esquema (borrador): https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes -->
+<!-- operation=replace: con append, JOSM omite las listas que aún no existen en un perfil nuevo
+     (aviso «default value is unknown ... skipped»). Por eso cada lista trae completo lo que JOSM
+     tendría por defecto (estilo y reglas internas, sitio de imágenes de JOSM) más lo de AC3. -->
+<config>
+  <preferences operation="replace">
+    <!-- Comunes a todos los perfiles: modo experto, IDs visibles, subida en un solo envío. -->
+    <tag key="expert" value="true"/>
+    <!-- Área inicial de «Descargar datos»: Colombia continental (minlat;minlon;maxlat;maxlon). -->
+    <tag key="osm-download.bounds" value="-4.23;-79.02;12.46;-66.85"/>
+    <tag key="osm-primitives.showid" value="true"/>
+    <tag key="osm-server.upload-strategy" value="singlerequest"/>
+    <!-- Actualizar plugins sin preguntar (tras actualizar JOSM y cada cierto tiempo). Claves de PluginHandler, JOSM 19700. -->
+    <tag key="pluginmanager.version-based-update.policy" value="always"/>
+    <tag key="pluginmanager.time-based-update.policy" value="always"/>
+    <list key="plugins">
+      <entry value="PicLayer"/>
+      <entry value="utilsplugin2"/>
+      <entry value="urbaneye3d"/>
+      <entry value="buildings_tools"/>
+      <entry value="apache-commons"/>
+      <entry value="jaxb"/>
+      <entry value="jts"/>
+      <entry value="ejml"/>
+      <entry value="jackson"/>
+      <entry value="geotools"/>
+      <entry value="opendata"/>
+      <entry value="reltoolbox"/>
+    </list>
+    <!-- Paneles abiertos al arrancar: Relaciones, Relation Toolbox (reltoolbox) y Filtros.
+         Clave <icono>.visible de ToggleDialog (JOSM 19700); el de reltoolbox se llama «reltoolbox». -->
+    <tag key="relationlist.visible" value="true"/>
+    <tag key="reltoolbox.visible" value="true"/>
+    <tag key="filter.visible" value="true"/>
+    <list key="imagery.layers.sites">
+      <entry value="https://josm.openstreetmap.de/maps%&lt;?ids=&gt;"/>
+      <entry value="https://raw.githubusercontent.com/ac3colombia/capas-josm/main/capas_ac3.xml"/>
+    </list>
+    <!-- Filtros listos (apagados): se encienden en la ventana Filtros (Alt+Mayús+F). Encender UNO solo de «piso».
+         Piso N (6 filtros: level 0, 1, 2, 3, 4 y -1): deja ver lo de ese level (también listas como 0;1 y rangos
+         como 0-1) y lo que no tiene level (contorno del edificio, andenes de afuera, punto de encuentro). level=0 es el piso 1.
+         Luego: «solo lo de evacuación» (atenúa lo demás) y «ocultar cuartos y pasillos» (área). -->
+    <maps key="filters.entries">
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value='-level=* OR level~"((.*;)|(.*[0-9.]-))?0([;-].*)?"'/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="true"/>
+        <tag key="inverted" value="true"/>
+      </map>
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value='-level=* OR level~"((.*;)|(.*[0-9.]-))?1([;-].*)?"'/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="true"/>
+        <tag key="inverted" value="true"/>
+      </map>
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value='-level=* OR level~"((.*;)|(.*[0-9.]-))?2([;-].*)?"'/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="true"/>
+        <tag key="inverted" value="true"/>
+      </map>
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value='-level=* OR level~"((.*;)|(.*[0-9.]-))?3([;-].*)?"'/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="true"/>
+        <tag key="inverted" value="true"/>
+      </map>
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value='-level=* OR level~"((.*;)|(.*[0-9.]-))?4([;-].*)?"'/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="true"/>
+        <tag key="inverted" value="true"/>
+      </map>
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value='-level=* OR level~"((.*;)|(.*[0-9.]-))?-1([;-].*)?"'/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="true"/>
+        <tag key="inverted" value="true"/>
+      </map>
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value='type:relation route=evacuation OR parent (type:relation route=evacuation) OR emergency=* OR entrance=* OR exit=* OR highway=elevator OR highway=steps OR board_type=evacuation_plan OR indoor=wall OR building=*'/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="false"/>
+        <tag key="inverted" value="true"/>
+      </map>
+      <map>
+        <tag key="version" value="1"/>
+        <tag key="text" value='indoor=room OR indoor=area OR indoor=corridor'/>
+        <tag key="mode" value="add"/>
+        <tag key="enable" value="false"/>
+        <tag key="hiding" value="true"/>
+        <tag key="inverted" value="false"/>
+      </map>
+    </maps>
+    <!-- Preajustes: los internos de JOSM y los de AC3 (menú Preajustes > AC3). Clave de PresetPrefHelper, JOSM 19700. -->
+    <maps key="taggingpreset.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Preajuste interno"/>
+        <tag key="url" value="resource://data/defaultpresets.xml"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · preajustes"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/presets/ac3_presets.xml"/>
+      </map>
+    </maps>
+    <!-- Barra de herramientas: la de JOSM 19700 (deftoolbar de ToolbarPreferences) y al final el botón «AC3» (grupo de preajustes). -->
+    <list key="toolbar">
+      <entry value="open"/>
+      <entry value="save"/>
+      <entry value="download"/>
+      <entry value="upload"/>
+      <entry value="|"/>
+      <entry value="undo"/>
+      <entry value="redo"/>
+      <entry value="|"/>
+      <entry value="dialogs/search"/>
+      <entry value="preference"/>
+      <entry value="|"/>
+      <entry value="splitway"/>
+      <entry value="combineway"/>
+      <entry value="wayflip"/>
+      <entry value="|"/>
+      <entry value="imagery-offset"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Highways/Streets"/>
+      <entry value="tagginggroup_Highways/Ways"/>
+      <entry value="tagginggroup_Highways/Waypoints"/>
+      <entry value="tagginggroup_Highways/Barriers"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Transport/Car"/>
+      <entry value="tagginggroup_Transport/Public Transport"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Facilities/Tourism"/>
+      <entry value="tagginggroup_Facilities/Food+Drinks"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Man Made/Historic Places"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_Man Made/Man Made"/>
+      <entry value="|"/>
+      <entry value="tagginggroup_AC3"/>
+    </list>
+    <!-- El estilo normal de JOSM va primero y explícito, y luego el de evacuación de AC3 (encima). -->
+    <maps key="mappaint.style.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valor predeterminado de JOSM (MapCSS)"/>
+        <tag key="ptoken" value="standard"/>
+        <tag key="url" value="resource://styles/standard/elemstyles.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · rutas de evacuación (interiores)"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/estilos/evacuacion_ac3.mapcss"/>
+      </map>
+      <!-- El estilo indoor completo, apagado: se enciende en Estilos de mapa si se quiere ver nombres y level. -->
+      <map>
+        <tag key="active" value="false"/>
+        <tag key="title" value="AC3 · interiores (indoor)"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/estilos/indoor_ac3.mapcss"/>
+      </map>
+    </maps>
+    <list key="mappaint.style.known-defaults">
+      <entry value="resource://styles/standard/elemstyles.mapcss"/>
+    </list>
+    <!-- Reglas del validador: las internas de JOSM, las de Colombia y las de AC3. -->
+    <maps key="validator.org.openstreetmap.josm.data.validation.tests.MapCSSTagChecker.entries">
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Direcciones"/>
+        <tag key="url" value="resource://data/validator/addresses.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Combinaciones de etiquetas"/>
+        <tag key="url" value="resource://data/validator/combinations.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Características en desuso"/>
+        <tag key="url" value="resource://data/validator/deprecated.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Geometría"/>
+        <tag key="url" value="resource://data/validator/geometry.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Viales"/>
+        <tag key="url" value="resource://data/validator/highway.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valores múltiples"/>
+        <tag key="url" value="resource://data/validator/multiple.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Valores numéricos"/>
+        <tag key="url" value="resource://data/validator/numeric.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Religión"/>
+        <tag key="url" value="resource://data/validator/religion.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Relaciones"/>
+        <tag key="url" value="resource://data/validator/relation.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Territorios"/>
+        <tag key="url" value="resource://data/validator/territories.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Etiquetas innecesarias"/>
+        <tag key="url" value="resource://data/validator/unnecessary.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Wikipedia"/>
+        <tag key="url" value="resource://data/validator/wikipedia.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="Colombia specific rules"/>
+        <tag key="url" value="https://raw.githubusercontent.com/OSM-Colombia/ColombianJosmValidator/main/Rules_Colombian-specific.validator.mapcss"/>
+      </map>
+      <map>
+        <tag key="active" value="true"/>
+        <tag key="title" value="AC3 · reglas de rutas de evacuación"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/validaciones/evacuacion_ac3.validator.mapcss"/>
+      </map>
+      <!-- Las de interiores, apagadas: se encienden en Preferencias > Validador de datos > Reglas del verificador. -->
+      <map>
+        <tag key="active" value="false"/>
+        <tag key="title" value="AC3 · reglas de interiores y ruteo indoor"/>
+        <tag key="url" value="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/validaciones/indoor_ac3.validator.mapcss"/>
+      </map>
+    </maps>
+  </preferences>
+</config>

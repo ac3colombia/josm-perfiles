@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfiles de JOSM de AC3 · JOSM listo para mapear</title>
-<meta name="description" content="Un script que abre JOSM listo para mapear, sin pelear con Java ni OpenWebStart, con perfiles de AC3 para interiores, aceras, ríos, desastres y notas de OSM.">
+<meta name="description" content="Un script que abre JOSM listo para mapear, sin pelear con Java ni OpenWebStart, con perfiles de AC3 para interiores, rutas de evacuación, aceras, ríos, desastres y notas de OSM.">
 <link rel="icon" type="image/png" sizes="32x32" href="marca/AC3_favicon_32px.png">
 <link rel="apple-touch-icon" href="marca/AC3_favicon_180px.png">
 <meta property="og:title" content="Perfiles de JOSM de AC3">
@@ -137,7 +137,7 @@ footer p{margin:6px 0}
 <section id="descargar">
   <div class="envoltura">
     <h2>Bájalo y ábrelo con un comando</h2>
-    <p class="sub">Copia el comando de tu sistema y pégalo en una terminal. Baja solo el script (no hace falta el repositorio entero) y lo abre. Sin nada más, te pregunta qué perfil quieres; también puedes escribirlo al final: <code>indoor</code>, <code>aceras</code>, <code>rios</code>, <code>desastres</code>, <code>notas</code> o <code>normal</code>.</p>
+    <p class="sub">Copia el comando de tu sistema y pégalo en una terminal. Baja solo el script (no hace falta el repositorio entero) y lo abre. Sin nada más, te pregunta qué perfil quieres; también puedes escribirlo al final: <code>indoor</code>, <code>evacuacion</code>, <code>aceras</code>, <code>rios</code>, <code>desastres</code>, <code>notas</code> o <code>normal</code>.</p>
 
     <div class="sistema">
       <h3>Linux y Mac · con curl</h3>
@@ -188,6 +188,16 @@ footer p{margin:6px 0}
           <dt>Plugins</dt><dd>PicLayer (planos), utilsplugin2, urbaneye3d (edificios en 3D), buildings_tools, opendata (CSV, shapefile…)</dd>
           <dt>Estilo y reglas</dt><dd>Estilo de interiores por piso; reglas de interiores y de ruteo indoor</dd>
           <dt>Filtros</dt><dd>9 listos: <code>indoor=room</code>, <code>indoor=*</code>, <code>repeat_on</code>, pasillos, <code>building:part</code>, ventanas…</dd>
+        </dl>
+      </article>
+      <article class="tarjeta perfil">
+        <h3><img src="marca/iconos/AC3_icono_orientacion_azul.svg" alt="">Rutas de evacuación</h3>
+        <span class="etiqueta">evacuacion</span>
+        <p>Armar las relaciones de rutas de evacuación en un edificio que ya está mapeado por dentro.</p>
+        <dl>
+          <dt>Plugins</dt><dd>Los de interiores más reltoolbox (panel Relation Toolbox); paneles Relaciones y Filtros abiertos</dd>
+          <dt>Estilo y reglas</dt><dd>Plano en gris y sin nombres; rutas en verde con flechas, salidas, escaleras, ascensores («no usar»), puntos de encuentro y tableros. Reglas de rutas: salida, punto de encuentro, <code>level</code>, roles y ascensores</dd>
+          <dt>Filtros</dt><dd>Uno por piso (<code>level</code> 0 a 4 y -1), «solo lo de evacuación» y «ocultar cuartos y pasillos»</dd>
         </dl>
       </article>
       <article class="tarjeta perfil">

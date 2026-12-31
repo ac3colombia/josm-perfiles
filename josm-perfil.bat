@@ -1,6 +1,6 @@
 @echo off
 rem Abre JOSM sin OpenWebStart ni josm.jnlp, con las opciones de Java ya puestas.
-rem Uso: josm-perfil.bat [indoor^|aceras^|rios^|desastres^|notas^|normal]   (sin nada, pregunta)
+rem Uso: josm-perfil.bat [indoor^|evacuacion^|aceras^|rios^|desastres^|notas^|normal]   (sin nada, pregunta)
 rem «normal» abre tu JOSM de siempre. Los perfiles de AC3 se actualizan solos al abrir,
 rem bajan los plugins que falten y JOSM se actualiza si hay version probada nueva.
 rem Para no actualizar: set AC3_NO_ACTUALIZAR=1 antes de correrlo.
@@ -15,16 +15,18 @@ echo   2) aceras     andenes, bordillos y cruces
 echo   3) rios       rios y quebradas
 echo   4) desastres  danos por desastres
 echo   5) notas      resolver notas de OSM
-echo   6) normal     tu JOSM de siempre, sin perfil de AC3
+echo   6) evacuacion rutas de evacuacion en interiores
+echo   7) normal     tu JOSM de siempre, sin perfil de AC3
 set /p R=Escribe el numero y Enter: 
 if "%R%"=="1" set P=indoor
 if "%R%"=="2" set P=aceras
 if "%R%"=="3" set P=rios
 if "%R%"=="4" set P=desastres
 if "%R%"=="5" set P=notas
-if "%R%"=="6" set P=normal
+if "%R%"=="6" set P=evacuacion
+if "%R%"=="7" set P=normal
 :validar
-for %%x in (indoor aceras rios desastres notas normal) do if /i "%P%"=="%%x" goto :ok
+for %%x in (indoor aceras rios desastres notas evacuacion normal) do if /i "%P%"=="%%x" goto :ok
 rem Ayudante en PowerShell: busca Java (o baja uno portatil), actualiza JOSM si hay version
 rem probada nueva y baja los plugins que falten.
 if not exist "%USERPROFILE%\.josm-perfiles" mkdir "%USERPROFILE%\.josm-perfiles"

@@ -11,6 +11,7 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
 | `rios` | Mapeo de ríos y quebradas | Estilo de ríos por tipo (río, quebrada, canal, zanja; intermitentes punteados; alcantarillas), reglas de ríos (cauce cerrado, área con waterway, intermittent, nombre «Quebrada» como river y «Río» como stream, abreviados, mayúsculas, alcantarillas, source), FastDraw (dibujo a mano alzada), continuosDownload (descarga automática de datos al moverse, tecla `Z`), utilsplugin2, en el menú Imágenes las capas del IGAC (Ríos y quebradas, Drenaje sencillo 2016 y 2022, Drenaje doble 2022) y el filtro `waterway=*` |
 | `desastres` | Respuesta a desastres: validar edificios dañados o destruidos | Estilo de validación de daños (hoy, el del terremoto del Palmar), utilsplugin2, buildings_tools, capas de AC3 y 4 filtros listos |
 | `notas` | Resolver notas de OSM | notesolver (cerrar notas al subir), continuosDownload (tecla `Z`), FastDraw, damn, utilsplugin2, reverter, todo, Mapillary, panoramax (fotos de calle), imagery_offset_db; el estilo normal de JOSM y las reglas internas y de Colombia. El panel de notas ya viene en JOSM (**Ventanas > Notas**) y en Imágenes están las capas «AC3 · Open OSM Notes layer» y «AC3 · Closed OSM Notes layer» |
+| `evacuacion` | Rutas de evacuación en interiores (relaciones `route=evacuation`) sobre un edificio que ya está mapeado por dentro | Estilo de evacuación (activo): el plano en gris y sin nombres, y resaltadas las vías de las rutas (verde con flechas en el sentido del rol), las salidas (emergencia en verde, principal en azul), escaleras, ascensores («no usar»), puntos de encuentro, tableros de evacuación («usted está aquí») y extintores, alarmas y DEA como íconos pequeños; el estilo indoor queda apagado. Reglas de rutas de evacuación (y las de indoor, apagadas). Los plugins de `indoor` más reltoolbox (panel Relation Toolbox); paneles Relaciones, Relation Toolbox y Filtros abiertos; 8 filtros (uno por piso y dos de limpieza) |
 
 **Todos los perfiles traen además:**
 - Modo experto activado, los IDs de los objetos visibles y la subida en un solo envío (`singlerequest`).
@@ -26,7 +27,7 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
    - Linux o Mac: `curl -fLO https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.sh && chmod +x josm-perfil.sh`
    - Windows (cmd): `curl -fLO https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.bat`
 3. Ábrelo:
-   - `./josm-perfil.sh indoor` (o `aceras`, `rios`, `desastres`, `notas`). En Windows, `josm-perfil.bat indoor`.
+   - `./josm-perfil.sh indoor` (o `evacuacion`, `aceras`, `rios`, `desastres`, `notas`). En Windows, `josm-perfil.bat indoor`.
    - Sin nada (`./josm-perfil.sh`), pregunta qué abrir.
    - `./josm-perfil.sh normal` abre **tu JOSM de siempre** (tus preferencias de siempre), sin perfil de AC3, pero con las opciones de Java correctas y sin OpenWebStart. Sirve para quien solo quiere que JOSM arranque sin pelear con Java.
 
@@ -64,7 +65,7 @@ Preguntas: contacto@ac3.org.co
 
 ## Preajustes de AC3
 
-`presets/ac3_presets.xml` es un archivo de preajustes de JOSM (*tagging presets*). Los 5 perfiles lo cargan en `taggingpreset.entries`, junto con los preajustes internos de JOSM (`resource://data/defaultpresets.xml`). Sale en el menú **Preajustes > AC3** y como botón con el símbolo de AC3 al final de la barra de herramientas (en la lista `toolbar` es `tagginggroup_AC3`, el nombre que JOSM da a un grupo de preajustes; la lista trae completa la barra por defecto de JOSM 19700 y el botón al final). Al hacer clic se abre el menú del grupo:
+`presets/ac3_presets.xml` es un archivo de preajustes de JOSM (*tagging presets*). Los 6 perfiles lo cargan en `taggingpreset.entries`, junto con los preajustes internos de JOSM (`resource://data/defaultpresets.xml`). Sale en el menú **Preajustes > AC3** y como botón con el símbolo de AC3 al final de la barra de herramientas (en la lista `toolbar` es `tagginggroup_AC3`, el nombre que JOSM da a un grupo de preajustes; la lista trae completa la barra por defecto de JOSM 19700 y el botón al final). Al hacer clic se abre el menú del grupo:
 
 | Grupo | Preajustes y etiquetas |
 |---|---|
@@ -97,7 +98,25 @@ Cada perfil trae filtros listos en la ventana **Filtros** (menú Ventanas > Filt
 | `indoor` | `indoor=room` · `indoor=*` · `indoor=wall OR building=*` · `repeat_on` · `highway=corridor` · `indoor=corridor` · `"building:part"=*` · `window=*` · `-repeat_on=*` (este no está invertido) |
 | `aceras` | `barrier=kerb` · `sidewalk=*` · `highway=footway and footway=crossing` · `highway=footway and footway=sidewalk` · `highway=footway and -(footway=crossing or footway=sidewalk)` · `highway=footway AND -footway=*` (modo reemplazar) · `highway = /^(primary\|primary_link\|secondary\|secondary_link\|tertiary\|residential)/` (expresión regular) |
 | `rios` | `waterway=*` |
+| `evacuacion` | Un filtro por piso: `-level=* OR level~"((.*;)\|(.*[0-9.]-))?0([;-].*)?"` y lo mismo para 1, 2, 3, 4 y -1 (deja ver ese piso, también en listas `0;1` y rangos `0-1`, y lo que no tiene `level`: contorno del edificio, andenes de afuera, punto de encuentro) · «solo lo de evacuación» (relaciones `route=evacuation` y sus miembros, `emergency=*`, `entrance=*`, `exit=*`, ascensores, escaleras, tableros, muros y edificios; atenúa lo demás) · `indoor=room OR indoor=area OR indoor=corridor` (oculta cuartos y pasillos; no invertido). Encender un solo filtro de piso a la vez |
 | `desastres` | `"damage:type"=*` · `building=* OR "destroyed:building"=*` · `"destroyed:building"=*` · `"damage:date"=2026-08-10` |
+
+## Perfil `evacuacion`
+
+Sirve para **armar las relaciones de rutas de evacuación** en un edificio que ya tiene su mapa de interiores (cuartos, pasillos de ruteo `highway=corridor`, escaleras, puertas, salidas). Esquema en borrador: [User:Angoca/Indoor_evacuation_routes](https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes). Ejemplo: las 25 rutas de los edificios 310 y 311 de la UNAL (Facultad de Ciencias Económicas, Bogotá).
+
+**La relación:** `type=route` + `route=evacuation` + `evacuation_route=fire;earthquake` + `indoor=yes` + `level` (el de la primera vía, es decir, el piso donde empieza; `level=0` es el piso 1) + `name`. Miembros en orden desde el salón hasta afuera: las vías (rol vacío o `forward` si la vía está dibujada en el sentido de la ruta, `backward` si está al revés), la puerta de salida con rol `exit` (nodo con `entrance=emergency`, `main` o `yes`) y el punto de encuentro con rol `assembly_point` (`emergency=assembly_point`, con `name`). Nunca un ascensor.
+
+**Cómo se arma, paso a paso:**
+1. Enciende el filtro del piso (ventana Filtros) para ver solo ese piso.
+2. Selecciona, en orden, las vías desde el salón hasta la salida, luego la puerta y el punto de encuentro (con `Ctrl` + clic).
+3. Botón **AC3 > Emergencia > Ruta de evacuación en interiores (relación)**, y ahí «Nueva relación» (o el panel **Relation Toolbox**). En el editor de relaciones, el campo de rol ofrece los roles del preajuste (`exit`, `assembly_point`, vacío, `forward`, `backward`) y el validador de JOSM avisa si un rol no corresponde al tipo de objeto.
+4. En el editor de relaciones revisa la columna de la derecha: si la línea de conexión se corta, hay un **hueco** entre dos vías (falta una vía o están en desorden; el botón «Ordenar» ayuda).
+5. Mira el mapa: las vías de la ruta salen en verde con flechas; las flechas deben apuntar hacia la salida. Corre el validador (`Mayús+V`).
+
+**El validador** (`validaciones/evacuacion_ac3.validator.mapcss`) avisa: ruta sin salida (`exit`) o sin punto de encuentro (`assembly_point`), o con más de uno; ruta sin `level`, sin `name` o sin `evacuation_route`; `level` de la relación distinto del de la primera vía; nodo `exit` sin `entrance=*` (o con `exit=no`, `locked=yes`, `access=no/private`, `entrance=service`), o `exit` en una vía; miembro `assembly_point` sin `emergency=assembly_point`; punto de encuentro sin `name`; **ascensor dentro de la ruta (error)**; pasillo interior de la ruta sin `level`; rol de vía que no es vacío, `forward` ni `backward`; tablero de evacuación sin `level`; y, solo como información («Otro»), roles `forward` y `backward` mezclados (según el borrador son válidos; el aviso es para revisar las flechas).
+
+**Lo que el validador no puede revisar** (MapCSS mira un objeto y sus padres o hijos, no varias relaciones ni el orden de los miembros): los **huecos** entre vías consecutivas (se ven en el editor de relaciones, paso 4) y los **nombres repetidos** entre relaciones (se ven en el panel Relaciones, ordenado por nombre).
 
 ## Perfil `desastres`
 

@@ -1,0 +1,209 @@
+/* Estilo JOSM para armar y revisar rutas de evacuación en interiores
+   AC3 - 31-dic-2026. Perfil «evacuacion» de ac3colombia/josm-perfiles.
+   Supone que el edificio ya está mapeado por dentro (Simple Indoor Tagging).
+   Va ENCIMA del estilo por defecto de JOSM. Para ver un solo piso, usa los filtros
+   «solo piso N» del perfil (ventana Filtros, Alt+Mayús+F).
+   Idea: el plano queda en gris y sin nombres; resalta lo que sirve para la ruta:
+   - verde grueso con flechas: vías que ya están en una relación route=evacuation
+     (flecha en el sentido del rol: forward o vacío = sentido de la vía; backward = contrario)
+   - salidas (emergencia en verde, principal en azul), escaleras (naranja),
+     ascensores (morado con borde rojo: NO usar en evacuación), punto de encuentro,
+     tablero de evacuación («usted está aquí»), extintor, alarma y DEA como íconos pequeños.
+   Esquema de las rutas (borrador): https://wiki.openstreetmap.org/wiki/User:Angoca/Indoor_evacuation_routes */
+
+meta {
+    title: "AC3 - Rutas de evacuación (interiores)";
+    description: "Plano indoor en gris y sin nombres; resalta rutas de evacuación con flechas, salidas, escaleras, ascensores (no usar), puntos de encuentro, tableros y equipos de emergencia.";
+    author: "AC3";
+    version: "1.0_2026-12-31";
+}
+
+/* ---------- Plano de fondo: gris tenue y sin nombres ---------- */
+/* Todo lo que tiene piso (level) va sin nombre; abajo se vuelve a poner texto solo a lo de evacuación. */
+node[level], area[level], way[level] { text: ""; }
+area[indoor=room], area[indoor=area] {
+    z-index: -2;
+    fill-color: #E0E0E0; fill-opacity: 0.25;
+    color: #BDBDBD; width: 1;
+    text: ""; icon-image: none;
+}
+area[indoor=corridor] {
+    z-index: -2;
+    fill-color: #F5F5F5; fill-opacity: 0.25;
+    color: #CFD8DC; width: 1;
+    text: ""; icon-image: none;
+}
+area[indoor=level] {
+    z-index: -3;
+    fill-opacity: 0; color: #BDBDBD; width: 1; dashes: 12,6;
+    text: "";
+}
+/* El número o nombre del cuarto solo al acercarse mucho, pequeño y gris. */
+area|z21-[indoor=room][ref], area|z21-[indoor=room][!ref][name] {
+    text: eval(any(tag("ref"), tag("name")));
+    text-position: center; font-size: 9; text-color: #9E9E9E;
+}
+way[indoor=wall], way[barrier=wall][level] {
+    z-index: -1;
+    color: #9E9E9E; width: 2; opacity: 0.8;
+    text: "";
+}
+node[door], node[indoor=door] {
+    symbol-shape: square; symbol-size: 5;
+    symbol-fill-color: #A1887F; symbol-stroke-color: white; symbol-stroke-width: 1;
+    text: ""; icon-image: none;
+}
+node[window] {
+    symbol-shape: circle; symbol-size: 3; symbol-fill-color: #B3E5FC;
+    text: ""; icon-image: none;
+}
+
+/* ---------- Red de ruteo (lo que se puede meter en la relación) ---------- */
+way[highway=corridor], way[highway=footway][indoor=yes] {
+    z-index: 2;
+    color: #78909C; width: 2; opacity: 0.8; dashes: 5,3;
+    text: "";
+}
+way[highway=steps] {
+    z-index: 3;
+    color: #EF6C00; width: 4; dashes: 2,2;
+    text: "";
+}
+area[stairs=yes], area[indoor=room][room=stairs] {
+    fill-color: #FFCC80; fill-opacity: 0.4;
+    color: #EF6C00; width: 1;
+}
+area|z20-[stairs=yes] {
+    text: eval("escalera"); text-position: center; font-size: 9; text-color: #E65100;
+}
+
+/* ---------- Ascensores: NO usar en evacuación ---------- */
+way[highway=elevator] {
+    z-index: 3;
+    color: #6A1B9A; width: 4;
+    text: "";
+}
+area[highway=elevator], area[indoor=room][room=elevator] {
+    fill-color: #CE93D8; fill-opacity: 0.5;
+    color: #D50000; width: 2; dashes: 4,2;
+    text: "";
+}
+node[highway=elevator] {
+    z-index: 6;
+    icon-image: "presets/service/elevator.svg"; icon-width: 14;
+    text: "";
+}
+node[highway=elevator]::fondo {
+    z-index: 5;
+    symbol-shape: square; symbol-size: 20;
+    symbol-fill-color: #E1BEE7; symbol-stroke-color: #D50000; symbol-stroke-width: 3;
+}
+node|z20-[highway=elevator] {
+    text: eval("no usar"); font-size: 9; font-weight: bold; text-color: #D50000;
+    text-offset-y: 14; text-halo-color: white; text-halo-radius: 2;
+}
+area|z20-[highway=elevator], area|z20-[indoor=room][room=elevator] {
+    text: eval("ascensor: no usar"); text-position: center; font-size: 9; font-weight: bold; text-color: #D50000;
+    text-halo-color: white; text-halo-radius: 2;
+}
+
+/* ---------- Vías que ya están en una ruta de evacuación ---------- */
+relation[type=route][route=evacuation] > way::evac {
+    z-index: 8;
+    color: #00C853; width: 7; opacity: 0.85; linecap: round;
+}
+relation[type=route][route=evacuation] >[role=forward] way::flechas,
+relation[type=route][route=evacuation] >[role=""] way::flechas {
+    z-index: 9; major-z-index: 4.5;
+    repeat-image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDIwIDE2Ij48cG9seWdvbiBwb2ludHM9IjMsMiAxOCw4IDMsMTQgNyw4IiBmaWxsPSIjMUI1RTIwIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PC9zdmc+";
+    repeat-image-spacing: 40; repeat-image-phase: 10; repeat-image-align: center;
+}
+relation[type=route][route=evacuation] >[role=backward] way::flechas {
+    z-index: 9; major-z-index: 4.5;
+    repeat-image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDIwIDE2Ij48cG9seWdvbiBwb2ludHM9IjE3LDIgMiw4IDE3LDE0IDEzLDgiIGZpbGw9IiMxQjVFMjAiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48L3N2Zz4=";
+    repeat-image-spacing: 40; repeat-image-phase: 10; repeat-image-align: center;
+}
+/* Ascensor dentro de una ruta: error (rojo encima del verde). */
+relation[type=route][route=evacuation] > way[highway=elevator]::evac {
+    color: #D50000; width: 8; dashes: 6,4;
+}
+
+/* ---------- Salidas ---------- */
+node[entrance=emergency], node[exit=emergency], node[entrance=exit] {
+    z-index: 10;
+    icon-image: "presets/misc/entrance_emergency.svg"; icon-width: 18;
+    text: "";
+}
+node[entrance=emergency]::fondo,
+node[exit=emergency]::fondo,
+node[entrance=exit]::fondo {
+    z-index: 9;
+    symbol-shape: square; symbol-size: 22;
+    symbol-fill-color: #00C853; symbol-stroke-color: #1B5E20; symbol-stroke-width: 2;
+}
+node[entrance=main] {
+    z-index: 10;
+    icon-image: "presets/misc/entrance_main.svg"; icon-width: 18;
+    text: "";
+}
+node[entrance=main]::fondo {
+    z-index: 9;
+    symbol-shape: square; symbol-size: 22;
+    symbol-fill-color: #2979FF; symbol-stroke-color: #0D47A1; symbol-stroke-width: 2;
+}
+node[entrance][entrance!~/^(emergency|exit|main)$/] {
+    z-index: 9;
+    icon-image: "presets/misc/entrance_yes.svg"; icon-width: 14;
+    text: "";
+}
+/* La puerta que una ruta usa como salida (rol exit): anillo verde. */
+relation[type=route][route=evacuation] >[role=exit] node::salida {
+    z-index: 11;
+    symbol-shape: circle; symbol-size: 34;
+    symbol-stroke-color: #00C853; symbol-stroke-width: 4; symbol-fill-opacity: 0;
+}
+node|z19-[entrance=emergency], node|z19-[exit=emergency], node|z19-[entrance=exit] {
+    text: eval("SALIDA"); font-size: 9; font-weight: bold; text-color: #1B5E20; text-offset-y: 16;
+    text-halo-color: white; text-halo-radius: 2;
+}
+
+/* ---------- Punto de encuentro ---------- */
+node[emergency=assembly_point], area[emergency=assembly_point] {
+    z-index: 10;
+    icon-image: "presets/emergency/assembly_point.svg"; icon-width: 22;
+    fill-color: #00C853; fill-opacity: 0.2; color: #00C853; width: 2;
+    text: "";
+}
+node|z19-[emergency=assembly_point][name], area|z19-[emergency=assembly_point][name] {
+    text: name; font-size: 10; font-weight: bold; text-color: #1B5E20; text-offset-y: 16;
+    text-halo-color: white; text-halo-radius: 2;
+}
+relation[type=route][route=evacuation] >[role=assembly_point] *::encuentro {
+    z-index: 11;
+    symbol-shape: circle; symbol-size: 36;
+    symbol-stroke-color: #00C853; symbol-stroke-width: 4; symbol-fill-opacity: 0;
+}
+
+/* ---------- Tablero de evacuación («usted está aquí») ---------- */
+node[information=board][board_type=evacuation_plan], node[tourism=information][board_type=evacuation_plan] {
+    z-index: 10;
+    icon-image: "presets/misc/information/board.svg"; icon-width: 16;
+    text: "";
+}
+node[information=board][board_type=evacuation_plan]::fondo,
+node[tourism=information][board_type=evacuation_plan]::fondo {
+    z-index: 9;
+    symbol-shape: circle; symbol-size: 20;
+    symbol-fill-color: #FFEB3B; symbol-stroke-color: #F57F17; symbol-stroke-width: 2;
+}
+node|z20-[information=board][board_type=evacuation_plan], node|z20-[tourism=information][board_type=evacuation_plan] {
+    text: eval("usted está aquí"); font-size: 9; text-color: #E65100; text-offset-y: 14;
+    text-halo-color: white; text-halo-radius: 2;
+}
+
+/* ---------- Equipos de emergencia: íconos pequeños, sin texto ---------- */
+node[emergency=fire_extinguisher] { z-index: 7; icon-image: "presets/emergency/fire_extinguisher.svg"; icon-width: 11; text: ""; }
+node[emergency=fire_alarm_box]    { z-index: 7; icon-image: "presets/emergency/siren.svg"; icon-width: 11; text: ""; }
+node[emergency=defibrillator]     { z-index: 7; icon-image: "presets/emergency/aed.svg"; icon-width: 12; text: ""; }
+node[emergency=fire_hose]         { z-index: 7; icon-image: "presets/emergency/fire_hose.svg"; icon-width: 11; text: ""; }
+node[emergency=stretcher]         { z-index: 7; icon-image: "presets/emergency/ambulance_station.svg"; icon-width: 11; text: ""; }
