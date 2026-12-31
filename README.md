@@ -134,3 +134,5 @@ Verde = edificio (`building`) con las 4 correctas; azul = destruido (`destroyed:
 ## Copia de JOSM en Releases
 
 En [Releases](https://github.com/ac3colombia/josm-perfiles/releases) hay una copia del `josm-tested.jar` probado, con su número de versión, por si la página de JOSM no responde. JOSM es software libre (GPL v2 o posterior); la copia es idéntica a la oficial de https://josm.openstreetmap.de, de donde sale su código fuente.
+
+**Overpass:** todos los perfiles de AC3 descargan por Overpass desde el servidor de AC3, `https://overpass.ac3.org.co/api/` (preferencia `download.overpass.server`), y no desde overpass-api.de. [!] Los datos de ese servidor pueden ir con horas de retraso: para editar lo más reciente, use la descarga normal de la API de OSM.
