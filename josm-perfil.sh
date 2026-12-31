@@ -1,16 +1,33 @@
 #!/bin/sh
-# Abre JOSM con un perfil propio de AC3. Uso: ./josm-perfil.sh indoor   (o aceras, rios, desastres)
-# Cada perfil tiene su carpeta (~/.josm-perfiles/<perfil>) con sus preferencias, plugins y caché.
-# La primera vez carga la configuración del perfil; después JOSM recuerda lo que cambies.
-# No necesita el josm.jnlp: este script pone las opciones de Java y, si no hay jar, lo baja.
+# Abre JOSM sin OpenWebStart ni josm.jnlp, con las opciones de Java ya puestas.
+# Uso: ./josm-perfil.sh [indoor|aceras|rios|desastres|normal]
+#   Sin nada, pregunta cuál abrir.
+#   «normal» abre tu JOSM de siempre (tus preferencias de siempre), solo que sin fallar por Java.
+#   Los perfiles de AC3 tienen su carpeta (~/.josm-perfiles/<perfil>) y se actualizan solos:
+#   cada vez que abres, el script mira si el perfil cambió en GitHub y, si cambió, lo vuelve a cargar.
+#   Para no actualizar: AC3_NO_ACTUALIZAR=1 ./josm-perfil.sh indoor
 set -e
-P="${1:?Uso: $0 indoor|aceras|rios|desastres}"
+PERFILES="indoor aceras rios desastres"
+P="$1"
+if [ -z "$P" ]; then
+  echo "¿Qué quieres abrir?"
+  echo "  1) indoor     interiores de edificios"
+  echo "  2) aceras     andenes, bordillos y cruces"
+  echo "  3) rios       ríos y quebradas"
+  echo "  4) desastres  daños por desastres"
+  echo "  5) normal     tu JOSM de siempre, sin perfil de AC3"
+  printf "Escribe el número y Enter: "
+  read -r R
+  case "$R" in 1) P=indoor;; 2) P=aceras;; 3) P=rios;; 4) P=desastres;; 5) P=normal;; *) echo "Opción no válida"; exit 1;; esac
+fi
+case " $PERFILES normal " in *" $P "*) ;; *) echo "Perfil desconocido: $P (usa: $PERFILES normal)"; exit 1;; esac
+
 JAR="${JOSM_JAR:-$HOME/josm-tested.jar}"
-DIR="$HOME/.josm-perfiles/$P"
-CONF="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/perfiles/$P/config.xml"
 OFICIAL="https://josm.openstreetmap.de/josm-tested.jar"
 COPIA="https://github.com/ac3colombia/josm-perfiles/releases/latest/download/josm-tested.jar"
-
+traer() { # $1 = URL, $2 = destino; silencioso
+  if command -v curl >/dev/null 2>&1; then curl -fsSL --retry 2 -o "$2" "$1"; else wget -qO "$2" "$1"; fi
+}
 bajar() { # $1 = URL; descarga a un temporal y solo reemplaza si salió bien
   if command -v curl >/dev/null 2>&1; then curl -fL --retry 2 -o "$JAR.tmp" "$1"
   else wget -O "$JAR.tmp" "$1"; fi && mv "$JAR.tmp" "$JAR"
@@ -35,13 +52,32 @@ OPC="--add-modules=java.scripting,java.sql \
 --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED"
 [ "$(uname)" = "Darwin" ] && OPC="$OPC --add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED"
 
-if [ ! -d "$DIR" ]; then
-  mkdir -p "$DIR"
-  # JOSM no puede bajar --load-preferences por https al arrancar («HTTP factory has not been set»):
-  # se baja aquí y se le pasa como archivo local (file://).
-  LOCAL="$DIR/ac3-perfil-config.xml"
-  if command -v curl >/dev/null 2>&1; then curl -fsSL -o "$LOCAL" "$CONF"; else wget -qO "$LOCAL" "$CONF"; fi || {
-    echo "No pude bajar la configuración del perfil ($CONF)."; rmdir "$DIR" 2>/dev/null; exit 1; }
+if [ "$P" = normal ]; then
+  exec java $OPC -jar "$JAR"
+fi
+
+DIR="$HOME/.josm-perfiles/$P"
+CONF="https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/perfiles/$P/config.xml"
+LOCAL="$DIR/ac3-perfil-config.xml"
+mkdir -p "$DIR"
+# JOSM no puede bajar --load-preferences por https al arrancar («HTTP factory has not been set»):
+# el script baja el config.xml y se lo pasa como archivo local (file://).
+CARGAR=""
+if [ ! -s "$LOCAL" ]; then
+  traer "$CONF" "$LOCAL" || { echo "No pude bajar la configuración del perfil ($CONF)."; exit 1; }
+  CARGAR=1
+elif [ -z "$AC3_NO_ACTUALIZAR" ]; then
+  if traer "$CONF" "$LOCAL.nuevo" 2>/dev/null; then
+    if cmp -s "$LOCAL" "$LOCAL.nuevo"; then rm -f "$LOCAL.nuevo"
+    else
+      mv "$LOCAL.nuevo" "$LOCAL"; CARGAR=1
+      echo "El perfil $P cambió en GitHub: lo actualizo (se conservan tu sesión de OSM, historial y ventanas)."
+    fi
+  else
+    rm -f "$LOCAL.nuevo"; echo "Sin conexión a GitHub: abro el perfil como estaba."
+  fi
+fi
+if [ -n "$CARGAR" ]; then
   exec java $OPC -Djosm.home="$DIR" -jar "$JAR" --load-preferences="file://$LOCAL"
 fi
 exec java $OPC -Djosm.home="$DIR" -jar "$JAR"

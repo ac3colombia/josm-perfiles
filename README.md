@@ -18,21 +18,25 @@ Perfiles listos de [JOSM](https://josm.openstreetmap.de/) para las tareas de map
 ## Cómo se usa
 
 1. Necesitas Java 17 o más nuevo. No hace falta el `josm.jnlp` ni bajar JOSM a mano: si no hay `josm-tested.jar` en tu carpeta personal (o en la ruta de la variable `JOSM_JAR`), el script lo baja de josm.openstreetmap.de, y si esa página falla, de la copia en [Releases](https://github.com/ac3colombia/josm-perfiles/releases) de este repositorio. El script también pone las opciones de Java que JOSM necesita (van antes de `-jar`).
-2. Descarga este repositorio (botón **Code > Download ZIP**).
-3. Abre el perfil (`indoor`, `aceras`, `rios` o `desastres`):
-   - Linux o Mac: `./josm-perfil.sh indoor`
-   - Windows: `josm-perfil.bat indoor`
-4. La primera vez, JOSM carga la configuración del perfil desde este repositorio. Si los plugins no quedan activos, actívalos en Preferencias > Plugins y reinicia JOSM.
+2. Baja solo el script (no hace falta el repositorio entero; estilos, reglas y capas se leen de GitHub):
+   - Linux o Mac: `curl -fLO https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.sh && chmod +x josm-perfil.sh`
+   - Windows (cmd): `curl -fLO https://raw.githubusercontent.com/ac3colombia/josm-perfiles/main/josm-perfil.bat`
+3. Ábrelo:
+   - `./josm-perfil.sh indoor` (o `aceras`, `rios`, `desastres`). En Windows, `josm-perfil.bat indoor`.
+   - Sin nada (`./josm-perfil.sh`), pregunta qué abrir.
+   - `./josm-perfil.sh normal` abre **tu JOSM de siempre** (tus preferencias de siempre), sin perfil de AC3, pero con las opciones de Java correctas y sin OpenWebStart. Sirve para quien solo quiere que JOSM arranque sin pelear con Java.
+
+**Actualización automática.** Cada vez que abres un perfil, el script baja su `config.xml` de GitHub y lo compara con el que tienes. Si cambió, lo vuelve a cargar: se reemplazan las listas que trae el perfil (plugins, estilos, reglas, capas y filtros) y se conservan tu sesión de OSM, el historial y las ventanas. Si agregaste a mano un estilo, regla o filtro a un perfil, se pierde al actualizar: lo personal conviene ponerlo en el perfil `normal`. Sin conexión, abre el perfil como estaba. Para no actualizar: `AC3_NO_ACTUALIZAR=1 ./josm-perfil.sh indoor` (en Windows, `set AC3_NO_ACTUALIZAR=1`).
+
+**Por qué no se pasa la URL directo a JOSM:** al arrancar con pantalla, JOSM no puede bajar por https el archivo de `--load-preferences` («HTTP factory has not been set»). El script lo baja a `~/.josm-perfiles/<perfil>/ac3-perfil-config.xml` y se lo pasa como archivo local.
 
 Cada perfil guarda todo en `~/.josm-perfiles/<perfil>`. Para empezar de cero, borra esa carpeta.
-
-**Si ya habías abierto un perfil antes de esta versión**, borra su carpeta (`~/.josm-perfiles/<perfil>`, en Windows `%USERPROFILE%\.josm-perfiles\<perfil>`): la configuración solo se carga la primera vez, y la versión anterior podía quedar incompleta (ver abajo).
 
 ## Cómo funciona
 
 JOSM guarda sus preferencias en una carpeta. Con `-Djosm.home=<carpeta>` se le dice qué carpeta usar, así que cada perfil es una carpeta distinta. La primera vez (cuando la carpeta del perfil no existe) se usa `--load-preferences` con el `config.xml` del perfil.
 
-El `config.xml` usa `operation="replace"` y no `append`. Motivo: con `append`, JOSM solo agrega a una lista que ya exista en las preferencias; en un perfil nuevo esas listas (estilos, reglas, plugins, filtros, capas) todavía no existen, y JOSM las **omite** con el aviso «Settings file asks to append preferences to … but its default value is unknown at this moment» (código de JOSM: `PreferencesUtils.appendPreferences`). Con `replace` cada lista queda tal cual está en el archivo; por eso el archivo trae completo lo que JOSM tendría por defecto: su estilo normal (`resource://styles/standard/elemstyles.mapcss`, marcado en `mappaint.style.known-defaults`), sus 12 reglas internas del validador (`resource://data/validator/*.mapcss`) y su sitio de imágenes (`https://josm.openstreetmap.de/maps`), más lo de AC3. Como solo se carga en una carpeta nueva, no borra nada tuyo.
+El `config.xml` usa `operation="replace"` y no `append`. Motivo: con `append`, JOSM solo agrega a una lista que ya exista en las preferencias; en un perfil nuevo esas listas (estilos, reglas, plugins, filtros, capas) todavía no existen, y JOSM las **omite** con el aviso «Settings file asks to append preferences to … but its default value is unknown at this moment» (código de JOSM: `PreferencesUtils.appendPreferences`). Con `replace` cada lista queda tal cual está en el archivo; por eso el archivo trae completo lo que JOSM tendría por defecto: su estilo normal (`resource://styles/standard/elemstyles.mapcss`, marcado en `mappaint.style.known-defaults`), sus 12 reglas internas del validador (`resource://data/validator/*.mapcss`) y su sitio de imágenes (`https://josm.openstreetmap.de/maps`), más lo de AC3. Se carga en una carpeta nueva y cada vez que el perfil cambia en GitHub (ver «Actualización automática»).
 
 ## Contenido
 
@@ -49,7 +53,6 @@ Preguntas: contacto@ac3.org.co
 - **FastDraw**: escoge su herramienta en la barra de la izquierda (o su atajo de teclado) y arrastra siguiendo el río; `Enter` termina. La simplificación de la línea se ajusta en sus preferencias.
 - **continuosDownload**: baja los datos de OSM solo al moverte; se enciende y apaga con su opción «Descarga continua / Download continuously» [!] (verificar dónde la pone tu versión de JOSM). No lo uses a zoom muy alejado.
 - **Sentido del agua:** la línea se dibuja de arriba (nacimiento) hacia abajo (desembocadura). Para ver las flechas: Preferencias > Vista > dibujar la dirección de las vías.
-- **Si ya abriste el perfil antes:** borra la carpeta `~/.josm-perfiles/rios` para que cargue el estilo y las reglas nuevas.
 - Las capas del IGAC sirven de guía: verifica con la imagen antes de trazar, y la licencia de algunas capas está por verificar [!].
 
 ## Filtros
