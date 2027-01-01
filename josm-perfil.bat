@@ -87,6 +87,6 @@ rem JOSM guarda hasta una semana su copia de los estilos de AC3: se borra para t
 del /q "%DIR%\cache\mirror_*ac3colombia*" 2>nul
 del /q "%DIR%\cache\images\mirror_*ac3colombia*" 2>nul
 rem Al actualizar el perfil se conserva la ultima zona descargada: la de Colombia solo va la primera vez.
-if "%CARGAR%"=="2" ( findstr /v /c:"osm-download.bounds" "%LOCAL%" > "%DIR%\ac3-perfil-actualizacion.xml" & set "LOCAL=%DIR%\ac3-perfil-actualizacion.xml" & set CARGAR=1 )
+if "%CARGAR%"=="2" ( findstr /v /c:"osm-download.bounds" /c:"upload.comment." "%LOCAL%" > "%DIR%\ac3-perfil-actualizacion.xml" & set "LOCAL=%DIR%\ac3-perfil-actualizacion.xml" & set CARGAR=1 )
 set "LOCALURL=file:///%LOCAL:\=/%"
 if "%CARGAR%"=="1" ( "%JAVA%" %OPC% -Djosm.home="%DIR%" -jar "%JAR%" --load-preferences="%LOCALURL%" ) else ( "%JAVA%" %OPC% -Djosm.home="%DIR%" -jar "%JAR%" )

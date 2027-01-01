@@ -45,6 +45,8 @@ JOSM guarda sus preferencias en una carpeta. Con `-Djosm.home=<carpeta>` se le d
 
 El `config.xml` usa `operation="replace"` y no `append`. Motivo: con `append`, JOSM solo agrega a una lista que ya exista en las preferencias; en un perfil nuevo esas listas (estilos, reglas, plugins, filtros, capas) todavía no existen, y JOSM las **omite** con el aviso «Settings file asks to append preferences to … but its default value is unknown at this moment» (código de JOSM: `PreferencesUtils.appendPreferences`). Con `replace` cada lista queda tal cual está en el archivo; por eso el archivo trae completo lo que JOSM tendría por defecto: su estilo normal (`resource://styles/standard/elemstyles.mapcss`, marcado en `mappaint.style.known-defaults`), sus 12 reglas internas del validador (`resource://data/validator/*.mapcss`) y su sitio de imágenes (`https://josm.openstreetmap.de/maps`), más lo de AC3. Se carga en una carpeta nueva y cada vez que el perfil cambia en GitHub (ver «Actualización automática»).
 
+**Hashtag #AC3.** Cada `config.xml` trae `upload.comment.history` con `#AC3` y `upload.comment.last-used` en el año 2100. JOSM solo pone escrito el último comentario si se usó hace menos de `upload.comment.max-age` (4 horas); con la fecha en el futuro, el primer envío del perfil ya trae `#AC3` y la persona decide si lo deja. Después JOSM guarda la fecha real. `upload.changeset.hashtags` (por defecto sí) pasa los hashtags del comentario a la etiqueta `hashtags`. Al actualizar un perfil que ya existe, estas dos claves se quitan (igual que `osm-download.bounds`) para no borrar el historial de comentarios de la persona.
+
 ## Contenido
 
 - `perfiles/<perfil>/config.xml`: lo que se agrega a JOSM en cada perfil.

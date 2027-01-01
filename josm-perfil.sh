@@ -207,8 +207,8 @@ fi
 rm -f "$DIR"/cache/mirror_*ac3colombia* "$DIR"/cache/images/mirror_*ac3colombia* 2>/dev/null
 if [ "$CARGAR" = 2 ]; then
   # Al actualizar el perfil no se toca la zona de descarga: se conserva la última que bajaste.
-  # La zona de Colombia (osm-download.bounds) solo se pone la primera vez.
-  grep -v 'key="osm-download.bounds"' "$LOCAL" > "$DIR/ac3-perfil-actualizacion.xml"
+  # La zona de Colombia (osm-download.bounds) y el hashtag #AC3 del comentario solo se ponen la primera vez.
+  grep -v -e 'key="osm-download.bounds"' -e 'key="upload.comment.' "$LOCAL" > "$DIR/ac3-perfil-actualizacion.xml"
   exec "$JAVA" $OPC -Djosm.home="$DIR" -jar "$JAR" --load-preferences="file://$DIR/ac3-perfil-actualizacion.xml"
 fi
 if [ -n "$CARGAR" ]; then
