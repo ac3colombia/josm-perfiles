@@ -19,11 +19,14 @@
     <!-- Actualizar plugins sin preguntar (tras actualizar JOSM y cada cierto tiempo). Claves de PluginHandler, JOSM 19700. -->
     <tag key="pluginmanager.version-based-update.policy" value="always"/>
     <tag key="pluginmanager.time-based-update.policy" value="always"/>
+    <!-- IndoorHelper: instalado pero con su panel «Indoor Mapping Helper» oculto (se abre en Ventanas). Clave <icono>.visible de ToggleDialog. -->
+    <tag key="indoorhelper.visible" value="false"/>
     <list key="plugins">
       <entry value="PicLayer"/>
       <entry value="utilsplugin2"/>
       <entry value="urbaneye3d"/>
       <entry value="buildings_tools"/>
+      <entry value="indoorhelper"/>
       <entry value="apache-commons"/>
       <entry value="jaxb"/>
       <entry value="jts"/>
